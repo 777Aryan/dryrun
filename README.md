@@ -1,5 +1,9 @@
 # Dryrun
 
+[Open Dryrun](https://dryrun-jade.vercel.app)
+
+Learn computer science through animated lessons, interactive quizzes and short stories with Pip and Luma. Bookmark lessons, resume videos and track your progress across devices. The live demo uses Clerk development mode. Use a test account and sample data.
+
 Dryrun uses Next.js, TypeScript, Tailwind and CodeMirror. Use Node 22.12 or newer for the full test toolchain.
 
 ## Run locally
@@ -77,4 +81,4 @@ Add NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY and CLERK_SECRET_KEY from the same Clerk a
 
 ## Shared Preview
 
-Use `npm run deploy:preview` for all Dryrun preview updates. This checks the new Preview before moving https://dryrun-preview.vercel.app to it. A standalone Vercel deployment does not move this alias. Never promote a preview to production without separate approval.
+Pushes to `main` automatically deploy to [the live site](https://dryrun-jade.vercel.app) through Vercel. Use a separate branch for work in progress. Run `npm run deploy:preview` to update the shared preview. This checks the new Preview before moving https://dryrun-preview.vercel.app to it. A standalone Vercel deployment does not move this alias.
