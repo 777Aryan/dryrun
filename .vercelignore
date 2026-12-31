@@ -1,0 +1,10 @@
+.env*
+.checkpoints
+.sandbox
+sandbox
+tests
+*.tsbuildinfo
+/*.mp4
+.next
+node_modules
+.git

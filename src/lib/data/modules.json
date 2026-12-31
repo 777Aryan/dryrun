@@ -1,0 +1,280 @@
+[
+  {
+    "title": "Thinking like a programmer",
+    "description": "Turn requirements into steps and compare their costs.",
+    "lessons": [
+      [
+        "pseudocode",
+        "From problem statement to pseudocode"
+      ],
+      [
+        "arrays-strings",
+        "Arrays, strings and indexing"
+      ],
+      [
+        "big-o",
+        "Big O, visually"
+      ],
+      [
+        "time-complexity",
+        "Calculating time complexity"
+      ],
+      [
+        "space-complexity",
+        "Understanding space complexity"
+      ],
+      [
+        "sorting",
+        "Sorting: bubble, insertion, merge and quick sort compared"
+      ]
+    ]
+  },
+  {
+    "title": "Scan and remember",
+    "description": "Track useful information during one pass.",
+    "lessons": [
+      [
+        "linear-scan",
+        "Linear scanning and running variables"
+      ],
+      [
+        "hash-map-set",
+        "HashMap and HashSet, visually"
+      ],
+      [
+        "two-sum",
+        "Two Sum: brute force vs hashing"
+      ]
+    ]
+  },
+  {
+    "title": "Two pointers",
+    "description": "Move two indices to avoid repeated searches.",
+    "lessons": [
+      [
+        "opposite-pointers",
+        "Moving pointers from opposite ends"
+      ],
+      [
+        "sorted-two-sum",
+        "Two Sum on a sorted array"
+      ],
+      [
+        "remove-duplicates",
+        "Same-direction pointers: remove duplicates"
+      ]
+    ]
+  },
+  {
+    "title": "Sliding window",
+    "description": "Maintain a contiguous range as its boundaries change.",
+    "lessons": [
+      [
+        "sliding-window",
+        "Fixed-size sliding window"
+      ],
+      [
+        "variable-window",
+        "Variable-size sliding window"
+      ],
+      [
+        "longest-substring",
+        "Longest substring without repeating characters"
+      ]
+    ]
+  },
+  {
+    "title": "Prefix sums",
+    "description": "Reuse earlier totals to answer range questions.",
+    "lessons": [
+      [
+        "prefix-sums",
+        "Running totals and range-sum queries"
+      ],
+      [
+        "subarray-sum-k",
+        "Subarray Sum Equals K"
+      ]
+    ]
+  },
+  {
+    "title": "Binary search",
+    "description": "Narrow a sorted range or a set of feasible answers.",
+    "lessons": [
+      [
+        "binary-search",
+        "Binary search"
+      ],
+      [
+        "first-last",
+        "Finding first and last occurrences"
+      ],
+      [
+        "search-on-answer",
+        "Binary search on the answer"
+      ]
+    ]
+  },
+  {
+    "title": "Linked list patterns",
+    "description": "Follow, reconnect and compare node links.",
+    "lessons": [
+      [
+        "list-traversal",
+        "Nodes, pointers and traversal"
+      ],
+      [
+        "reverse-linked-list",
+        "Reverse a linked list"
+      ],
+      [
+        "fast-slow",
+        "Fast and slow pointers: middle node and cycle detection"
+      ]
+    ]
+  },
+  {
+    "title": "Stack and queue patterns",
+    "description": "Choose an order for processing pending work.",
+    "lessons": [
+      [
+        "stack-queue",
+        "Stack vs queue, visually"
+      ],
+      [
+        "valid-parentheses",
+        "Valid Parentheses"
+      ],
+      [
+        "next-greater",
+        "Monotonic stack: next greater element"
+      ]
+    ]
+  },
+  {
+    "title": "Intervals and greedy",
+    "description": "Combine ranges and justify local choices.",
+    "lessons": [
+      [
+        "merge-intervals",
+        "Merge overlapping intervals"
+      ],
+      [
+        "activity-selection",
+        "Greedy decisions: activity selection"
+      ],
+      [
+        "jump-game",
+        "Jump Game"
+      ]
+    ]
+  },
+  {
+    "title": "Recursion and backtracking",
+    "description": "Explore smaller problems and undo decisions.",
+    "lessons": [
+      [
+        "recursion",
+        "Recursion and the call stack"
+      ],
+      [
+        "subsets-permutations",
+        "Backtracking: subsets and permutations"
+      ],
+      [
+        "combination-sum",
+        "Combination Sum"
+      ]
+    ]
+  },
+  {
+    "title": "Tree patterns",
+    "description": "Visit hierarchical data in depth or level order.",
+    "lessons": [
+      [
+        "tree-dfs",
+        "Binary trees and DFS traversals"
+      ],
+      [
+        "tree-bfs",
+        "Level-order traversal using BFS"
+      ],
+      [
+        "bst-validation",
+        "Binary search trees: searching and validation"
+      ]
+    ]
+  },
+  {
+    "title": "Heaps and priority queues",
+    "description": "Maintain priorities without sorting every item.",
+    "lessons": [
+      [
+        "heaps",
+        "How min-heaps and max-heaps work"
+      ],
+      [
+        "top-k",
+        "Top K elements"
+      ]
+    ]
+  },
+  {
+    "title": "Graph patterns",
+    "description": "Explore connections, dependencies and weighted routes.",
+    "lessons": [
+      [
+        "graph-bfs",
+        "Graph representation and BFS"
+      ],
+      [
+        "components",
+        "DFS and connected components"
+      ],
+      [
+        "topological-sort",
+        "Topological sorting"
+      ],
+      [
+        "dijkstra",
+        "Dijkstra's shortest path"
+      ]
+    ]
+  },
+  {
+    "title": "Dynamic programming",
+    "description": "Store and combine answers to smaller states.",
+    "lessons": [
+      [
+        "memoization",
+        "Overlapping subproblems and memoization"
+      ],
+      [
+        "climbing-stairs",
+        "Tabulation: Climbing Stairs"
+      ],
+      [
+        "coin-change",
+        "Coin Change"
+      ],
+      [
+        "unique-paths",
+        "Grid DP: Unique Paths"
+      ]
+    ]
+  },
+  {
+    "title": "Bonus interview patterns",
+    "description": "Use bit operations and shared prefixes to simplify lookups.",
+    "lessons": [
+      [
+        "unique-xor",
+        "Bit manipulation: finding unique elements"
+      ],
+      [
+        "tries",
+        "Tries: prefix searching"
+      ]
+    ]
+  }
+]

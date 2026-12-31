@@ -1,0 +1,1890 @@
+{
+  "oop": [
+    {
+      "title": "Foundations",
+      "lessons": [
+        {
+          "slug": "procedural",
+          "title": "Procedural vs object-oriented programming",
+          "summary": "Procedural code groups steps into functions. Objects group state with operations that maintain it.",
+          "example": "A checkout can pass a cart into a function. A Cart object can instead enforce its own quantity rules.",
+          "diagram": "total(cart)  →  cart.total()",
+          "check": [
+            "Where can a cart enforce quantity limits?",
+            "Inside addItem",
+            "Only in main",
+            "Every caller goes through the same method."
+          ],
+          "claim": "Every standalone function needs a class.",
+          "reason": "Free functions work well for independent calculations.",
+          "objective": "Choose where a checkout rule belongs and compare two ways to call it."
+        },
+        {
+          "slug": "classes-objects",
+          "title": "Classes, objects, attributes and methods",
+          "summary": "A class describes a type. Each object owns its nonstatic attributes and methods operate on those values.",
+          "example": "Create two counters and increment one. Only that counter changes.",
+          "diagram": "struct Counter { int n{}; void tick(){ ++n; } };",
+          "check": [
+            "What stores the count?",
+            "An attribute",
+            "A method name",
+            "The field persists between calls."
+          ],
+          "claim": "Two instances always share their count.",
+          "reason": "Each object has its own nonstatic fields.",
+          "objective": "Create independent counters and predict how a method changes each one."
+        },
+        {
+          "slug": "access",
+          "title": "Access modifiers: public, private, protected",
+          "summary": "Public members form the calling interface. Private names are restricted to the class and friends, while protected names also support derived classes.",
+          "example": "A player exposes play but keeps its buffer private. A subclass can use a protected decode helper.",
+          "diagram": "class Player { public: void play(); protected: void decode(); private: int size{}; };",
+          "check": [
+            "Which access level supports derived helpers?",
+            "protected",
+            "private by default",
+            "Derived methods may access inherited protected members through their own object."
+          ],
+          "claim": "A class starts with public access by default.",
+          "reason": "C++ class defaults to private and struct defaults to public.",
+          "objective": "Decide which members callers and subclasses should see."
+        },
+        {
+          "slug": "encapsulation",
+          "title": "Encapsulation and getters/setters",
+          "summary": "Encapsulation protects a rule by controlling how data changes.",
+          "example": "A thermostat reports its setting through a getter. A setter rejects temperatures outside its range.",
+          "diagram": "bool set(int x){ if(x<0 or x>40) return false; temp=x; return true; }",
+          "check": [
+            "What should an invalid update do here?",
+            "Preserve the old setting",
+            "Write first",
+            "Validation precedes assignment."
+          ],
+          "claim": "Every field needs a setter.",
+          "reason": "A read-only property can protect a value that should never change externally.",
+          "objective": "Reject an invalid update without exposing internal state."
+        }
+      ],
+      "description": "Turn related data and operations into a C++ class with a clear public interface."
+    },
+    {
+      "title": "Object lifecycle",
+      "lessons": [
+        {
+          "slug": "constructors",
+          "title": "Constructors, parameterized and copy constructors",
+          "summary": "Constructors initialise new objects. A parameterised constructor receives values and a copy constructor receives an existing object.",
+          "example": "Build a ticket with seat 7. Copy it into a second ticket and compare their seat numbers.",
+          "diagram": "struct Ticket { int seat; Ticket(int s):seat(s){} Ticket(const Ticket&)=default; };",
+          "check": [
+            "What does Ticket b(a) do for Ticket a?",
+            "Copy construction",
+            "Assignment",
+            "The destination is being created."
+          ],
+          "claim": "Members initialise in the order written in the initializer list.",
+          "reason": "Declaration order controls member construction.",
+          "objective": "Trace how a new object gets its initial values or copies another object."
+        },
+        {
+          "slug": "destructors",
+          "title": "Destructors and object lifetime",
+          "summary": "A destructor releases resources when an object’s lifetime ends.",
+          "example": "Open a local file stream in a block. Leaving the block destroys the stream and closes the file.",
+          "diagram": "{ std::ofstream log(\"log.txt\"); log << 42; }",
+          "check": [
+            "Which local is destroyed first on ordinary block exit?",
+            "Last constructed",
+            "First constructed",
+            "Local objects unwind in reverse construction order."
+          ],
+          "claim": "A raw pointer going out of scope destroys its heap object.",
+          "reason": "A raw pointer owns no automatic cleanup. Prefer a smart pointer.",
+          "objective": "Predict when a local resource will be released."
+        },
+        {
+          "slug": "this-static",
+          "title": "this pointer and static members",
+          "summary": "Inside a nonstatic method, this points to the receiving object. Static members belong to the type.",
+          "example": "Each account has its own balance. A shared rate applies to all accounts.",
+          "diagram": "struct Account { int balance{}; inline static int rate=3; void set(int x){ this->balance=x; } };",
+          "check": [
+            "How many rate fields exist for this class?",
+            "One shared field",
+            "One per account",
+            "Static data is independent of individual objects."
+          ],
+          "claim": "Static methods have a this pointer.",
+          "reason": "They can run without an instance.",
+          "objective": "Distinguish a shared class member from the current object’s fields."
+        },
+        {
+          "slug": "copy-depth",
+          "title": "Shallow copy vs deep copy",
+          "summary": "A shallow pointer copy shares a target. A deep copy duplicates the owned data.",
+          "example": "Copy a vector of integers, then edit the copy. Its independent storage keeps the original unchanged.",
+          "diagram": "std::vector<int> a{2}; auto b=a; b[0]=9;",
+          "check": [
+            "What is a[0] now?",
+            "2",
+            "9",
+            "The two vectors own distinct buffers."
+          ],
+          "claim": "Copying an owning raw pointer duplicates its allocation.",
+          "reason": "Both pointers still reference one allocation, risking double deletion.",
+          "objective": "Predict whether editing a copy will affect the original."
+        }
+      ],
+      "description": "Follow construction, copying and cleanup through an object’s lifetime."
+    },
+    {
+      "title": "Four pillars",
+      "lessons": [
+        {
+          "slug": "abstraction",
+          "title": "Abstraction and interfaces",
+          "summary": "Abstraction exposes what a service does while hiding implementation choices behind an interface.",
+          "example": "A report asks a writer to save text. A disk writer and a test writer can satisfy the same contract.",
+          "diagram": "struct Writer { virtual void save()=0; virtual ~Writer()=default; };",
+          "check": [
+            "What should the report depend on?",
+            "Writer contract",
+            "Disk layout",
+            "The contract lets implementations change independently."
+          ],
+          "claim": "An interface requires all implementations to store identical data.",
+          "reason": "Only observable behaviour must match the contract.",
+          "objective": "Define the operations a caller needs without exposing implementation details."
+        },
+        {
+          "slug": "inheritance",
+          "title": "Inheritance and its types",
+          "summary": "A derived class extends a base. Single inheritance has one base, multiple has several, multilevel forms a chain and hierarchical branches share a base.",
+          "example": "Animal branches into Dog and Cat. GuideDog extends Dog, creating another level.",
+          "diagram": "struct Dog : Animal {}; struct GuideDog : Dog {};",
+          "check": [
+            "What describes the GuideDog chain?",
+            "Multilevel",
+            "Multiple direct bases",
+            "Each step extends the previous class."
+          ],
+          "claim": "Private inheritance exposes a public subtype to callers.",
+          "reason": "Public inheritance provides the usual external subtype relationship.",
+          "objective": "Sketch single, multilevel and hierarchical inheritance in C++."
+        },
+        {
+          "slug": "diamond",
+          "title": "Multiple inheritance and the diamond problem",
+          "summary": "A diamond appears when two bases inherit the same ancestor. Virtual inheritance lets both paths share one ancestor subobject.",
+          "example": "Student and Employee each derive from Person. A teaching assistant can then hold one shared Person identity.",
+          "diagram": "struct Student : virtual Person {}; struct Employee : virtual Person {}; struct TA : Student, Employee {};",
+          "check": [
+            "Who initialises the shared virtual base?",
+            "Most derived class",
+            "Whichever path is shorter",
+            "The complete object constructs its virtual bases."
+          ],
+          "claim": "Ordinary multiple inheritance always merges common ancestors.",
+          "reason": "Without virtual inheritance each path normally carries a separate base.",
+          "objective": "Count the shared base objects with and without virtual inheritance."
+        },
+        {
+          "slug": "overloading",
+          "title": "Compile-time polymorphism: overloading",
+          "summary": "Overloading gives several functions one name. The compiler selects a viable signature using argument types and conversions.",
+          "example": "Call print with an integer and then a decimal. Exact matches select different functions.",
+          "diagram": "void print(int); void print(double);",
+          "check": [
+            "Which overload receives 3.5?",
+            "double",
+            "int",
+            "A decimal literal like 3.5 has type double."
+          ],
+          "claim": "Changing only the return type creates a valid overload.",
+          "reason": "Parameter lists must distinguish these functions.",
+          "objective": "Predict which function signature the compiler will select."
+        },
+        {
+          "slug": "polymorphism",
+          "title": "Runtime polymorphism: overriding and virtual functions",
+          "summary": "Virtual dispatch selects an override from the actual object behind a base reference.",
+          "example": "A Shape reference bound to Circle calls the circle area implementation.",
+          "diagram": "struct Circle : Shape { double area() const override; };",
+          "check": [
+            "Which keyword checks the signature?",
+            "override",
+            "static",
+            "A mismatched override is diagnosed at compile time."
+          ],
+          "claim": "Passing by base value preserves every derived field.",
+          "reason": "A base copy slices off the derived part.",
+          "objective": "Trace a virtual call through a base reference."
+        },
+        {
+          "slug": "abstract-classes",
+          "title": "Abstract classes and pure virtual functions",
+          "summary": "A pure virtual function requires a final implementation before a class can be instantiated.",
+          "example": "A device interface declares start. A printer implements it and becomes concrete if no other pure methods remain.",
+          "diagram": "struct Device { virtual void start()=0; virtual ~Device()=default; };",
+          "check": [
+            "Can Device itself be constructed here?",
+            "No",
+            "Yes",
+            "The pure start operation remains unresolved."
+          ],
+          "claim": "Abstract classes cannot have constructors.",
+          "reason": "Their constructors initialise the base part of derived instances.",
+          "objective": "Identify what a subclass must implement before it can be instantiated."
+        }
+      ],
+      "description": "Compare interfaces, inheritance and the different ways C++ selects a function."
+    },
+    {
+      "title": "Relationships and design",
+      "lessons": [
+        {
+          "slug": "relationships",
+          "title": "Association, aggregation and composition",
+          "summary": "Association means a connection. Aggregation groups independently owned objects. Composition gives a part an owner that controls its lifetime.",
+          "example": "A teacher advises students. A club groups students, while its embedded register lives and dies with the club.",
+          "diagram": "struct Club { Register records; std::vector<Student*> members; };",
+          "check": [
+            "Which part is composed here?",
+            "Register",
+            "Externally owned students",
+            "The register is a value member of the club."
+          ],
+          "claim": "Every pointer implies ownership.",
+          "reason": "Document who owns the target and how long it lives.",
+          "objective": "Classify relationships by ownership and lifetime."
+        },
+        {
+          "slug": "is-a",
+          "title": "IS-A vs HAS-A",
+          "summary": "An IS-A relationship allows substitution. HAS-A means an object uses another as a part.",
+          "example": "A bus is a vehicle. Its engine provides propulsion without making the bus an engine.",
+          "diagram": "struct Bus : Vehicle { Engine engine; };",
+          "check": [
+            "Which models the engine?",
+            "Member",
+            "Public base",
+            "A bus should not substitute for an engine."
+          ],
+          "claim": "Shared code alone proves a subtype relationship.",
+          "reason": "A subtype must honour the base contract.",
+          "objective": "Choose between a base class and a member field."
+        },
+        {
+          "slug": "composition",
+          "title": "Composition over inheritance",
+          "summary": "Composition delegates work to collaborators so behaviour can change without growing an inheritance tree.",
+          "example": "A checkout delegates tax calculation. Swap the calculator to support another region.",
+          "diagram": "struct Checkout { TaxPolicy& tax; };",
+          "check": [
+            "What changes for another tax rule?",
+            "Policy object",
+            "Entire checkout hierarchy",
+            "Delegating isolates the rule."
+          ],
+          "claim": "A reference member keeps its collaborator alive automatically.",
+          "reason": "The referenced policy must outlive its use.",
+          "objective": "Replace a rigid subclass with a replaceable collaborator."
+        },
+        {
+          "slug": "solid",
+          "title": "SOLID principles with simple examples",
+          "summary": "SOLID gives five design checks. Separate reasons to change, extend without rewriting, preserve substitution, keep interfaces focused and depend on abstractions.",
+          "example": "Separate invoice math from printing. Add a PDF printer through a small output interface whose implementations all honour the same contract.",
+          "diagram": "void send(const Invoice& bill, Output& out);",
+          "check": [
+            "Which principle favours small client-specific interfaces?",
+            "Interface segregation",
+            "Single global dependency",
+            "Callers should depend only on operations they use."
+          ],
+          "claim": "Dependency inversion requires constructing concrete services inside business logic.",
+          "reason": "Inject the output abstraction so business rules stay independent.",
+          "objective": "Identify which design responsibility should change when a requirement changes."
+        },
+        {
+          "slug": "raii",
+          "title": "Exception handling and RAII",
+          "summary": "Resource Acquisition Is Initialization ties cleanup to lifetime. Exceptions transfer control while stack unwinding destroys constructed local objects.",
+          "example": "A guard acquires a mutex. A failing operation throws and unwinding releases the lock before the caller handles the error.",
+          "diagram": "std::lock_guard<std::mutex> guard(m); update();",
+          "check": [
+            "What releases the lock?",
+            "Guard destructor",
+            "The throw expression itself",
+            "The guard owns the lock during its lifetime."
+          ],
+          "claim": "A manual unlock after update always runs.",
+          "reason": "An exception can skip that line.",
+          "objective": "Trace resource cleanup when an exception interrupts an operation."
+        },
+        {
+          "slug": "slicing",
+          "title": "Object slicing and virtual destructors",
+          "summary": "Copying a derived instance into a base value drops derived state. A virtual destructor supports deletion through a base pointer.",
+          "example": "Keep a derived widget behind an owning base pointer. Virtual destruction runs derived cleanup before base cleanup.",
+          "diagram": "struct Widget { virtual ~Widget()=default; };",
+          "check": [
+            "How can a parameter preserve dynamic type?",
+            "Base reference",
+            "Base value",
+            "A reference avoids creating a sliced copy."
+          ],
+          "claim": "Any virtual method automatically makes the destructor virtual.",
+          "reason": "Declare the destructor virtual when deleting polymorphically.",
+          "objective": "Explain how to preserve derived behaviour during calls and destruction."
+        }
+      ],
+      "description": "Choose relationships that keep changes local and resource handling safe."
+    },
+    {
+      "title": "Apply OOP",
+      "lessons": [
+        {
+          "slug": "patterns",
+          "title": "Singleton, Factory and Strategy patterns",
+          "summary": "Singleton limits a type to one instance, Factory centralises construction and Strategy makes an algorithm replaceable.",
+          "example": "A factory chooses a file exporter. A strategy selects compression. A shared configuration instance supplies defaults.",
+          "diagram": "auto exporter = makeExporter(format); exporter->write(strategy);",
+          "check": [
+            "Which pattern swaps an algorithm?",
+            "Strategy",
+            "Singleton",
+            "The algorithm varies independently of its caller."
+          ],
+          "claim": "A singleton automatically makes every operation thread-safe.",
+          "reason": "Concurrent access to mutable state still needs coordination.",
+          "objective": "Choose a pattern for shared access, object creation or replaceable behaviour."
+        },
+        {
+          "slug": "observer",
+          "title": "Observer pattern",
+          "summary": "An observer subscribes to changes so the publisher need not know each concrete listener.",
+          "example": "A weather station records a temperature. A chart and an alarm receive separate callbacks.",
+          "diagram": "for(auto& notify : listeners) notify(temp);",
+          "check": [
+            "Who sends the change?",
+            "Publisher",
+            "An unrelated factory",
+            "The publisher owns the event and notifies subscribers."
+          ],
+          "claim": "Destroying a listener always removes every callback.",
+          "reason": "Unsubscribe or guard lifetime before calling stored references.",
+          "objective": "Trace a change from one publisher to multiple listeners."
+        },
+        {
+          "slug": "parking-lot",
+          "title": "Designing a parking lot using OOP",
+          "summary": "Model objects around responsibilities. A spot tracks occupancy, a ticket records entry and a policy computes fees.",
+          "example": "A vehicle arrives and the lot reserves one compatible spot. Exit calculates a charge and releases that spot.",
+          "diagram": "auto ticket=lot.enter(car); lot.exit(ticket);",
+          "check": [
+            "Where should changing hourly rates live?",
+            "Pricing policy",
+            "Vehicle colour field",
+            "Pricing changes independently of vehicle identity."
+          ],
+          "claim": "Two simultaneous checks for an empty spot guarantee one owner.",
+          "reason": "Protect checking and reservation as one operation.",
+          "objective": "Assign responsibility for entry, spot allocation and exit."
+        },
+        {
+          "slug": "oop-review",
+          "title": "Common OOP interview questions and tricky scenarios",
+          "summary": "Trace construction, ownership and dispatch separately to reason about unfamiliar C++ code.",
+          "example": "A base constructor calls a virtual method. During base construction the derived portion is not ready, so dispatch stays in the base.",
+          "diagram": "struct Base { Base(){ show(); } virtual void show(){} };",
+          "check": [
+            "Which show runs in Base construction?",
+            "Base version",
+            "Most derived version",
+            "Dispatch during construction follows the class being constructed."
+          ],
+          "claim": "A derived method with different parameters necessarily overrides the base.",
+          "reason": "It can hide the base name instead. Use override for compiler checking.",
+          "objective": "Predict which override runs during construction."
+        }
+      ],
+      "description": "Use patterns to design a parking lot and work through tricky C++ calls."
+    }
+  ],
+  "operating-systems": [
+    {
+      "title": "OS foundations",
+      "lessons": [
+        {
+          "slug": "os-role",
+          "title": "What an operating system does",
+          "summary": "An operating system shares hardware among programs and gives each a controlled view of files, memory and devices.",
+          "example": "A music player and editor run together. The OS schedules work and coordinates their storage requests.",
+          "diagram": "apps → OS → devices",
+          "check": [
+            "Who schedules runnable work?",
+            "OS scheduler",
+            "Text document",
+            "The scheduler selects work for a processor."
+          ],
+          "claim": "An application always owns the entire CPU.",
+          "reason": "Time sharing lets multiple programs progress.",
+          "objective": "Map an application request to the resources managed by the OS."
+        },
+        {
+          "slug": "kernel",
+          "title": "Kernel, user mode and system calls",
+          "summary": "The kernel runs with privileges unavailable to ordinary user code. A system call requests a controlled operation.",
+          "example": "An editor requests a file read. The kernel checks access and returns data or an error.",
+          "diagram": "user → read() → kernel → result",
+          "check": [
+            "Who validates the request?",
+            "Kernel",
+            "File extension",
+            "Privileged code enforces access rules."
+          ],
+          "claim": "Every function call switches into kernel mode.",
+          "reason": "Ordinary functions can execute entirely in user mode.",
+          "objective": "Trace a protected operation across the user and kernel boundary."
+        },
+        {
+          "slug": "process-lifecycle",
+          "title": "Process lifecycle and process control blocks",
+          "summary": "A process is a running program instance. A process control block stores management information such as state and saved registers.",
+          "example": "A task waits ready, gets CPU time and blocks for a disk read. Completion makes it eligible again.",
+          "diagram": "ready → running → waiting → ready",
+          "check": [
+            "Which state waits for CPU time?",
+            "Ready",
+            "Blocked for input",
+            "A ready task has everything except a processor."
+          ],
+          "claim": "An input completion always runs the task immediately.",
+          "reason": "It normally returns to a ready queue first.",
+          "objective": "Track a blocked task and identify the state saved for it."
+        },
+        {
+          "slug": "processes-threads",
+          "title": "Processes vs threads",
+          "summary": "A process owns an address space. Threads inside it share memory but have separate execution state.",
+          "example": "Two editor threads share a document. Each keeps its own stack and current instruction.",
+          "diagram": "process → shared heap + private stacks",
+          "check": [
+            "What is normally shared?",
+            "Heap",
+            "Stack frames",
+            "Both threads can address the same heap objects."
+          ],
+          "claim": "A shared address space prevents lost updates.",
+          "reason": "Concurrent changes still need coordination.",
+          "objective": "Identify which resources two threads share and which stay private."
+        },
+        {
+          "slug": "context-switch",
+          "title": "Context switching and interprocess communication",
+          "summary": "A context switch saves one execution state and restores another. Interprocess communication moves information between processes.",
+          "example": "A producer writes into a pipe. The OS may switch to a consumer that reads the bytes.",
+          "diagram": "save A → restore B · pipe A → B",
+          "check": [
+            "What carries the bytes?",
+            "Pipe",
+            "Saved instruction pointer",
+            "A pipe transports data between endpoints."
+          ],
+          "claim": "Every switch transfers application messages.",
+          "reason": "Scheduling and communication solve different problems.",
+          "objective": "Contrast resuming a saved task with passing data between tasks."
+        }
+      ],
+      "description": "Follow a running program across the boundary between applications and the kernel."
+    },
+    {
+      "title": "CPU scheduling",
+      "lessons": [
+        {
+          "slug": "scheduling-metrics",
+          "title": "CPU scheduling and performance metrics",
+          "summary": "Turnaround measures arrival to finish. Response measures arrival to first run. Waiting counts time ready but unscheduled.",
+          "example": "A job arrives at 2, starts at 5 and finishes at 9. Its response is 3 and turnaround is 7.",
+          "diagram": "response = first run − arrival",
+          "check": [
+            "What is turnaround here?",
+            "7",
+            "4",
+            "Subtract arrival 2 from finish 9."
+          ],
+          "claim": "Waiting always includes blocked input time.",
+          "reason": "Scheduling wait usually counts only ready time.",
+          "objective": "Calculate turnaround and waiting time from a scheduling timeline."
+        },
+        {
+          "slug": "fcfs-sjf",
+          "title": "FCFS and SJF scheduling",
+          "summary": "First come first served follows arrival order. Shortest job first selects the smallest available CPU burst.",
+          "example": "With jobs of 8 and 2 ready together, long-first makes the short one wait 8. Short-first makes the long one wait 2.",
+          "diagram": "FCFS 8 → 2   /   SJF 2 → 8",
+          "check": [
+            "Which order lowers mean waiting here?",
+            "Short first",
+            "Long first",
+            "Mean wait drops from 4 to 1."
+          ],
+          "claim": "The next burst length is always known.",
+          "reason": "Schedulers often estimate it using history.",
+          "objective": "Compare execution order under arrival and burst-time rules."
+        },
+        {
+          "slug": "starvation",
+          "title": "Priority scheduling and starvation",
+          "summary": "Priority scheduling favours urgent work. Starvation means a ready task waits indefinitely as other tasks keep winning.",
+          "example": "A backup never runs while urgent jobs arrive. Aging gradually improves its priority.",
+          "diagram": "wait longer → raise priority",
+          "check": [
+            "What counters starvation?",
+            "Aging",
+            "Always lowering waiting priorities",
+            "Aging improves the waiting task’s chances."
+          ],
+          "claim": "High throughput proves fairness.",
+          "reason": "A busy scheduler can still neglect a task.",
+          "objective": "Recognise indefinite waiting and explain how ageing helps."
+        },
+        {
+          "slug": "cpu-scheduling",
+          "title": "Round Robin and time quantum",
+          "summary": "Round Robin rotates ready tasks after a time quantum, a maximum turn length.",
+          "example": "A needs 5 ms and B needs 2. With a 3 ms turn, A runs 3, B finishes in 2 and A finishes in 2.",
+          "diagram": "A 0–3 → B 3–5 → A 5–7",
+          "check": [
+            "When does B finish ignoring overhead?",
+            "5 ms",
+            "7 ms",
+            "B starts at 3 and needs two units."
+          ],
+          "claim": "Smaller turns always improve performance.",
+          "reason": "Switching overhead grows as turns shorten.",
+          "objective": "Trace a ready queue across multiple time slices."
+        },
+        {
+          "slug": "preemption",
+          "title": "Preemptive vs non-preemptive scheduling",
+          "summary": "A preemptive scheduler can interrupt a running task. A non-preemptive one waits until it yields, blocks or finishes.",
+          "example": "A long calculation starts before an urgent job. A preemptive priority policy can switch immediately.",
+          "diagram": "A runs → B arrives → suspend A",
+          "check": [
+            "Which policy can force a switch?",
+            "Preemptive",
+            "Non-preemptive",
+            "The scheduler can reclaim the processor."
+          ],
+          "claim": "Preemption eliminates races.",
+          "reason": "Interrupting between updates can expose shared-state bugs.",
+          "objective": "Identify when a running job can lose the CPU."
+        }
+      ],
+      "description": "Compare scheduling policies on the same queue of jobs."
+    },
+    {
+      "title": "Concurrency",
+      "lessons": [
+        {
+          "slug": "race-conditions",
+          "title": "Race conditions and critical sections",
+          "summary": "A race makes an outcome depend on timing. A critical section groups operations that must not interfere.",
+          "example": "Two workers read 5 before either writes. Both store 6 and one increment disappears.",
+          "diagram": "read → add → write",
+          "check": [
+            "What is the correct serial result?",
+            "7",
+            "6",
+            "Two increments should add two."
+          ],
+          "claim": "Protecting only the final write fixes this example.",
+          "reason": "The read and update must also be coordinated.",
+          "objective": "Find the interleaving that causes a lost update."
+        },
+        {
+          "slug": "mutex-semaphore",
+          "title": "Mutexes, locks and semaphores",
+          "summary": "A mutex is an ownership lock for exclusive access. A counting semaphore tracks available permits.",
+          "example": "One mutex guards a ticket counter. A semaphore starting at three admits up to three workers to a pool.",
+          "diagram": "acquire → use → release",
+          "check": [
+            "Which fits a three-slot pool?",
+            "Counting semaphore",
+            "One exclusive mutex alone",
+            "Each entrant consumes one permit."
+          ],
+          "claim": "A mutex and a counting semaphore always have identical ownership rules.",
+          "reason": "A mutex generally requires its owner to unlock it.",
+          "objective": "Choose between exclusive access and a limited number of permits."
+        },
+        {
+          "slug": "producer-consumer",
+          "title": "Producer-consumer problem",
+          "summary": "A bounded buffer connects producers creating items with consumers removing them.",
+          "example": "With two slots, a third producer waits until a consumer removes an item. A lock guards queue changes.",
+          "diagram": "empty slots → enqueue → available items",
+          "check": [
+            "What happens when the buffer is full under blocking policy?",
+            "Producer waits",
+            "Overwrite unread data",
+            "Waiting prevents loss and limits backlog."
+          ],
+          "claim": "A waiting producer should hold the queue lock while waiting for space.",
+          "reason": "The consumer needs access to free space.",
+          "objective": "Prevent reads from an empty buffer and writes to a full one."
+        },
+        {
+          "slug": "deadlock",
+          "title": "Deadlocks and the four necessary conditions",
+          "summary": "Deadlock can occur with mutual exclusion, hold and wait, no forced resource release and circular waiting.",
+          "example": "A holds a printer and requests a file. B holds that file and requests the printer.",
+          "diagram": "A waits for B → B waits for A",
+          "check": [
+            "Which condition forms the loop?",
+            "Circular wait",
+            "CPU fairness",
+            "The requests point back to the original holder."
+          ],
+          "claim": "A slow task is necessarily deadlocked.",
+          "reason": "A delayed task may still progress.",
+          "objective": "Identify the four conditions behind a circular wait."
+        },
+        {
+          "slug": "deadlock-strategies",
+          "title": "Deadlock prevention, avoidance and detection",
+          "summary": "Prevention breaks a necessary condition. Avoidance tests safety before allocation. Detection finds trouble after it arises.",
+          "example": "Order all locks to prevent cycles, simulate a grant to avoid unsafe states or inspect waits and roll back a victim.",
+          "diagram": "prevent → constrain · avoid → test · detect → recover",
+          "check": [
+            "Which strategy checks a proposed grant?",
+            "Avoidance",
+            "Detection alone",
+            "It reasons before committing resources."
+          ],
+          "claim": "Finding a cycle always proves deadlock for multiple identical resource instances.",
+          "reason": "Another instance may become available.",
+          "objective": "Choose when to prevent, avoid or detect a deadlock."
+        },
+        {
+          "slug": "bankers",
+          "title": "Banker's algorithm",
+          "summary": "Banker’s algorithm grants a request only when some completion order can still satisfy declared maximum needs.",
+          "example": "Two units are free. A needs two more and holds one. Let A finish and release its one, leaving three for B.",
+          "diagram": "remaining need = maximum − allocated",
+          "check": [
+            "Which task can finish first if B needs three?",
+            "A",
+            "B",
+            "Only A fits the available two."
+          ],
+          "claim": "An unsafe state must already be deadlocked.",
+          "reason": "It means completion can no longer be guaranteed from the declared maxima.",
+          "objective": "Test whether a resource request leaves a safe completion order."
+        }
+      ],
+      "description": "Protect shared data and reason about when waiting tasks can make progress."
+    },
+    {
+      "title": "Memory management",
+      "lessons": [
+        {
+          "slug": "stack-heap",
+          "title": "Stack, heap and memory allocation",
+          "summary": "Stacks usually hold call frames. A heap supports dynamic allocations with lifetimes independent of one function call.",
+          "example": "A local vector object can hold a pointer to dynamically allocated elements. Its destructor releases the buffer.",
+          "diagram": "stack frame → vector → heap buffer",
+          "check": [
+            "What grows with call depth?",
+            "Call stack",
+            "Disk queue",
+            "Each pending call can need its own frame."
+          ],
+          "claim": "Returning a pointer to a local stack object extends its lifetime.",
+          "reason": "The object typically dies on return.",
+          "objective": "Compare automatic lifetime with dynamic allocation."
+        },
+        {
+          "slug": "paging",
+          "title": "Paging and segmentation",
+          "summary": "Paging uses fixed-size pages and frames. Segmentation describes variable-sized logical regions using a base and a bound.",
+          "example": "With 4 KiB pages, address 4101 selects page 1 and offset 5. A segment instead checks its offset against its length.",
+          "diagram": "page 1 → frame 7 · offset 5 stays 5",
+          "check": [
+            "Which part survives page translation?",
+            "Offset",
+            "Virtual page number",
+            "The byte position within a page is unchanged."
+          ],
+          "claim": "Segmentation requires equal-sized regions.",
+          "reason": "Code and data regions may have different lengths.",
+          "objective": "Map an address using fixed pages or logical regions."
+        },
+        {
+          "slug": "virtual-memory",
+          "title": "Virtual memory and page faults",
+          "summary": "Virtual addresses map to physical frames. An access requiring kernel handling can raise a page fault.",
+          "example": "A valid file page is absent. The kernel loads it, updates the mapping and retries the instruction.",
+          "diagram": "access → fault → map → retry",
+          "check": [
+            "What may happen on a valid missing page?",
+            "Demand loading",
+            "Mandatory termination",
+            "The data can be fetched when first used."
+          ],
+          "claim": "Every page fault reads a disk.",
+          "reason": "A newly allocated zero page can be supplied from memory.",
+          "objective": "Trace an access to a valid page absent from memory."
+        },
+        {
+          "slug": "replacement",
+          "title": "Page replacement: FIFO, LRU and optimal",
+          "summary": "FIFO evicts the earliest arrival. LRU evicts the least recently used page. Optimal evicts the one needed farthest in the future.",
+          "example": "Load A then B, touch A again and request C with two frames. FIFO drops A while LRU drops B.",
+          "diagram": "A B A C → FIFO B,C · LRU A,C",
+          "check": [
+            "Which method needs future knowledge?",
+            "Optimal",
+            "FIFO",
+            "It compares future use times."
+          ],
+          "claim": "A hit always resets FIFO arrival order.",
+          "reason": "An existing page keeps its original arrival.",
+          "objective": "Predict the victim page under three eviction policies."
+        },
+        {
+          "slug": "thrashing",
+          "title": "Thrashing and fragmentation",
+          "summary": "Thrashing means constant page movement leaves little time for work. Fragmentation wastes or scatters available storage.",
+          "example": "Three active pages compete for two frames. Cycling through them under LRU causes repeated faults.",
+          "diagram": "A B C A B C → repeated eviction",
+          "check": [
+            "What can help thrashing?",
+            "Reduce active memory demand",
+            "Add competing jobs",
+            "A smaller active set can fit in memory."
+          ],
+          "claim": "All fragmentation is between allocations.",
+          "reason": "Unused space inside an allocated block is internal fragmentation.",
+          "objective": "Distinguish repeated paging from wasted memory space."
+        }
+      ],
+      "description": "Trace an address from a program to physical memory and explore what happens when space runs low."
+    },
+    {
+      "title": "Storage and the real world",
+      "lessons": [
+        {
+          "slug": "file-systems",
+          "title": "File systems and permissions",
+          "summary": "A file system maps names to stored data and metadata. Permissions determine allowed actions.",
+          "example": "Opening a path requires directory traversal and appropriate file access. A readable file can still be unreachable.",
+          "diagram": "path → directory entry → metadata → data",
+          "check": [
+            "What does directory execute permission usually allow on Unix?",
+            "Traversal",
+            "Editing every file",
+            "Search permission lets a process resolve names."
+          ],
+          "claim": "File write permission alone decides deletion on Unix.",
+          "reason": "Parent directory permissions and other rules govern removal.",
+          "objective": "Check whether a process can access a file."
+        },
+        {
+          "slug": "disk-scheduling",
+          "title": "Disk scheduling and storage basics",
+          "summary": "Storage scheduling orders outstanding requests. Mechanical drives pay head movement costs while solid-state drives have no moving head.",
+          "example": "From track 50, servicing 52 before 90 reduces initial travel. A sweep policy serves requests along a direction.",
+          "diagram": "50 → 52 → 90",
+          "check": [
+            "Which device pays mechanical seek cost?",
+            "Hard disk",
+            "Solid-state drive",
+            "A physical head must move between tracks."
+          ],
+          "claim": "Nearest-first always treats distant requests fairly.",
+          "reason": "A stream of nearby requests may delay distant ones.",
+          "objective": "Relate request order to mechanical disk movement."
+        },
+        {
+          "slug": "interrupts",
+          "title": "Interrupts and I/O",
+          "summary": "An interrupt signals an event to the processor. A driver coordinates a device and its completion notifications.",
+          "example": "A network card places data in memory and signals completion. A handler acknowledges it and schedules further work.",
+          "diagram": "device → interrupt → handler → worker",
+          "check": [
+            "Why use an interrupt?",
+            "Avoid constant polling",
+            "Guarantee zero overhead",
+            "The CPU can work elsewhere until notified."
+          ],
+          "claim": "All processing must finish inside the interrupt handler.",
+          "reason": "Lengthy work can be deferred.",
+          "objective": "Trace how a device signals completion to the CPU."
+        },
+        {
+          "slug": "multitasking",
+          "title": "How an OS runs multiple applications",
+          "summary": "Scheduling, memory isolation and device sharing let several applications make progress.",
+          "example": "An editor waits for a key while a download receives data. A notification wakes the editor and it gets another turn.",
+          "diagram": "editor waits → browser runs → editor ready",
+          "check": [
+            "Can one core support concurrent apps?",
+            "Yes",
+            "No",
+            "Interleaving permits progress over time."
+          ],
+          "claim": "Concurrency always means simultaneous execution.",
+          "reason": "True parallel execution requires simultaneous hardware resources.",
+          "objective": "Explain how one task can run while another waits for input."
+        },
+        {
+          "slug": "os-review",
+          "title": "OS interview revision and scenarios",
+          "summary": "Diagnose a stall by separating CPU demand, memory pressure and blocking waits.",
+          "example": "A slow app shows little CPU work but many page faults. Inspect its active memory and storage delays before adding cores.",
+          "diagram": "symptom → measurement → hypothesis → retest",
+          "check": [
+            "What supports a memory-pressure hypothesis?",
+            "Repeated page replacement",
+            "High free memory alone",
+            "Replacement may keep the task waiting for pages."
+          ],
+          "claim": "Low CPU usage proves the application is healthy.",
+          "reason": "Blocked work can be extremely slow.",
+          "objective": "Use symptoms to separate scheduling, memory and locking problems."
+        }
+      ],
+      "description": "Connect storage and device events to the behaviour you see on screen."
+    }
+  ],
+  "computer-networks": [
+    {
+      "title": "Networking foundations",
+      "lessons": [
+        {
+          "slug": "device-communication",
+          "title": "How devices communicate",
+          "summary": "Devices encode information as signals and agree on rules for interpreting them.",
+          "example": "A phone sends a request over Wi-Fi. Its access point forwards traffic toward the destination and the reply returns.",
+          "diagram": "phone → access point → network → server",
+          "check": [
+            "What lets both sides interpret messages?",
+            "Agreed rules",
+            "Identical hardware",
+            "Shared formats allow different devices to communicate."
+          ],
+          "claim": "Two communicating devices must share one local network.",
+          "reason": "Routers connect separate networks.",
+          "objective": "Trace a message from one device to a peer."
+        },
+        {
+          "slug": "packets",
+          "title": "Networks, packets and protocols",
+          "summary": "A network connects devices. A packet carries a portion of data with delivery information. Protocols define message formats and actions.",
+          "example": "A photo crosses several links in smaller pieces. Protocols at the endpoints help reconstruct the original bytes.",
+          "diagram": "photo → chunks → packets → receiver",
+          "check": [
+            "Why include a destination address?",
+            "Guide delivery",
+            "Increase screen resolution",
+            "Forwarders need to know where traffic goes."
+          ],
+          "claim": "Every packet must follow the same path.",
+          "reason": "Routes can change while traffic is in flight.",
+          "objective": "Distinguish packet contents from rules governing delivery."
+        },
+        {
+          "slug": "osi",
+          "title": "OSI model explained visually",
+          "summary": "The seven-layer OSI model separates communication responsibilities so you can locate a fault.",
+          "example": "Application, presentation and session describe services, representation and dialogues. Transport handles endpoint delivery, network handles routing, data link handles local frames and physical carries signals.",
+          "diagram": "7 App → 6 Presentation → 5 Session → 4 Transport → 3 Network → 2 Link → 1 Physical",
+          "check": [
+            "Where does routing belong?",
+            "Network",
+            "Physical",
+            "Routing selects paths between networks."
+          ],
+          "claim": "The model requires seven separate programs.",
+          "reason": "Layers describe responsibilities rather than process counts.",
+          "objective": "Assign a communication task to its OSI layer."
+        },
+        {
+          "slug": "tcp-ip",
+          "title": "TCP/IP model and encapsulation",
+          "summary": "Encapsulation wraps data with headers for each layer. TCP/IP commonly groups application, transport, internet and link functions.",
+          "example": "A browser sends HTTP over TCP. IP adds network addresses and Ethernet wraps the packet for one link.",
+          "diagram": "HTTP → TCP segment → IP packet → Ethernet frame",
+          "check": [
+            "What wraps an IP packet on Ethernet?",
+            "Frame",
+            "HTTP request",
+            "Link delivery surrounds the network packet."
+          ],
+          "claim": "The original Ethernet header remains intact across routers.",
+          "reason": "Routers build a new link frame for the next hop.",
+          "objective": "Follow a payload as each layer adds its own headers."
+        },
+        {
+          "slug": "network-metrics",
+          "title": "Bandwidth, latency, throughput and packet loss",
+          "summary": "Bandwidth is capacity, latency is delay, throughput is achieved transfer rate and loss is missing traffic.",
+          "example": "A 100 Mb/s connection delivers 60 Mb/s of useful data. A distant service may still respond slowly because requests travel far.",
+          "diagram": "transfer time ≈ bits ÷ achieved rate",
+          "check": [
+            "What describes actual delivered rate?",
+            "Throughput",
+            "Latency",
+            "Throughput measures delivered data per unit time."
+          ],
+          "claim": "More bandwidth always removes delay.",
+          "reason": "Propagation and waiting still take time.",
+          "objective": "Identify which network metric limits an application."
+        }
+      ],
+      "description": "Follow data through layers and distinguish delay from capacity."
+    },
+    {
+      "title": "Addressing and routing",
+      "lessons": [
+        {
+          "slug": "ethernet",
+          "title": "MAC addresses and Ethernet",
+          "summary": "Ethernet frames use local hardware addresses called MAC addresses. A switch learns which source appears on which port.",
+          "example": "A laptop sends a frame to the gateway. The switch learns the laptop port and looks up the gateway address.",
+          "diagram": "source MAC → switch table → destination port",
+          "check": [
+            "Which field teaches a switch where a sender lives?",
+            "Source MAC",
+            "Destination port number in TCP",
+            "The arriving frame identifies its local sender."
+          ],
+          "claim": "A switch always knows every destination.",
+          "reason": "An unknown unicast may be flooded within its local broadcast domain.",
+          "objective": "Explain how a switch chooses a port for an Ethernet frame."
+        },
+        {
+          "slug": "ip-addresses",
+          "title": "IPv4 and IPv6 addresses",
+          "summary": "IP addresses identify interfaces for network delivery. IPv4 uses 32 bits while IPv6 uses 128.",
+          "example": "Compare an IPv4 documentation address with an IPv6 one. Prefixes let routers group destinations into ranges.",
+          "diagram": "192.0.2.8 · 2001:db8::8",
+          "check": [
+            "Which address family has a larger space?",
+            "IPv6",
+            "IPv4",
+            "It uses 128 address bits."
+          ],
+          "claim": "An IP address permanently identifies a person.",
+          "reason": "Assignments can change or be shared.",
+          "objective": "Recognise both address formats and compare their sizes."
+        },
+        {
+          "slug": "cidr",
+          "title": "Subnets and CIDR notation",
+          "summary": "Classless Inter-Domain Routing writes a prefix length after a slash. Prefix bits identify the network range.",
+          "example": "An IPv4 /24 fixes 24 bits and leaves 8. Splitting it into two /25 ranges leaves 7 bits each.",
+          "diagram": "192.0.2.0/25 → .0 through .127",
+          "check": [
+            "How many addresses in an IPv4 /25?",
+            "128",
+            "25",
+            "Seven remaining bits encode 128 combinations."
+          ],
+          "claim": "Every address in a typical /24 can be assigned to a host.",
+          "reason": "The network and broadcast addresses are normally reserved.",
+          "objective": "Calculate an address block from a prefix length."
+        },
+        {
+          "slug": "arp-dhcp-nat",
+          "title": "ARP, DHCP and NAT",
+          "summary": "DHCP leases network settings. ARP resolves a local IPv4 address to a link address. NAT translates addresses across a boundary.",
+          "example": "A laptop receives a lease, finds the gateway MAC and sends a packet. A home router may translate its source address and port.",
+          "diagram": "DHCP lease → ARP lookup → NAT mapping",
+          "check": [
+            "Which service supplies an IPv4 lease?",
+            "DHCP",
+            "ARP",
+            "The configuration server offers a time-limited assignment."
+          ],
+          "claim": "ARP discovers the remote server MAC across the internet.",
+          "reason": "For an off-link destination it usually resolves the next hop.",
+          "objective": "Separate configuration, local address resolution and address translation."
+        },
+        {
+          "slug": "network-devices",
+          "title": "Switches, routers and gateways",
+          "summary": "Switches forward local frames. Routers forward IP packets between networks. A default gateway is the router used when no more specific route applies.",
+          "example": "A laptop reaches a nearby printer directly but sends traffic for a distant server to its gateway.",
+          "diagram": "local → switch · remote → gateway → router",
+          "check": [
+            "What crosses network boundaries?",
+            "Router",
+            "Plain layer-two switch alone",
+            "Routing chooses the next network hop."
+          ],
+          "claim": "The IP destination must change to the gateway for ordinary routing.",
+          "reason": "The next hop changes while the remote IP destination normally stays.",
+          "objective": "Identify the next device for local and remote destinations."
+        },
+        {
+          "slug": "routing",
+          "title": "Routing and forwarding fundamentals",
+          "summary": "Routing discovers paths and builds tables. Forwarding applies those tables to each packet.",
+          "example": "A router has a default route and a matching /24. It selects the longer matching prefix and sends the packet to that next hop.",
+          "diagram": "destination → longest prefix match → next hop",
+          "check": [
+            "Which wins between matching /16 and /24 routes?",
+            "/24",
+            "/16",
+            "The larger prefix length is more specific."
+          ],
+          "claim": "Each router must know every hop of the full path.",
+          "reason": "A next-hop decision can be sufficient.",
+          "objective": "Select a forwarding entry using the longest matching prefix."
+        }
+      ],
+      "description": "Trace a packet across a local network and out through a router."
+    },
+    {
+      "title": "Transport layer",
+      "lessons": [
+        {
+          "slug": "tcp-udp",
+          "title": "TCP vs UDP",
+          "summary": "TCP provides a reliable ordered byte stream. UDP sends separate datagrams without built-in recovery or ordering.",
+          "example": "A file transfer needs complete bytes. A live voice app might discard late samples and handle losses itself.",
+          "diagram": "TCP → bytes in order · UDP → separate datagrams",
+          "check": [
+            "Which preserves datagram boundaries?",
+            "UDP",
+            "TCP stream",
+            "UDP delivers individual messages."
+          ],
+          "claim": "UDP applications cannot add reliability.",
+          "reason": "An application protocol can implement acknowledgements and recovery.",
+          "objective": "Choose a transport for an application’s delivery requirements."
+        },
+        {
+          "slug": "tcp-handshake",
+          "title": "TCP three-way handshake and connection termination",
+          "summary": "TCP uses SYN, SYN-ACK and ACK to synchronise sequence numbers. Each direction can later close independently.",
+          "example": "A client initiates and a server responds. The client acknowledges, exchanges bytes and sends FIN when done sending. The peer acknowledges and closes its own direction later.",
+          "diagram": "SYN → SYN-ACK → ACK · FIN → ACK",
+          "check": [
+            "What does FIN signal?",
+            "No more bytes from this sender",
+            "Both directions instantly vanish",
+            "A TCP connection can be half closed."
+          ],
+          "claim": "Connection setup encrypts data automatically.",
+          "reason": "Encryption requires another protocol such as TLS.",
+          "objective": "Trace connection setup and independent shutdown in each direction."
+        },
+        {
+          "slug": "retransmission",
+          "title": "Reliability, acknowledgements and retransmission",
+          "summary": "Sequence numbers identify bytes. An acknowledgement reports delivery progress and missing data can be retransmitted.",
+          "example": "Bytes 0–99 arrive but 100–199 are lost. Later arrivals can expose the gap, or a timer can trigger another send.",
+          "diagram": "ACK 100 → resend missing bytes → ACK advances",
+          "check": [
+            "What does cumulative ACK 100 expect next?",
+            "Byte 100",
+            "Byte 99",
+            "It acknowledges the contiguous bytes before 100."
+          ],
+          "claim": "An ACK proves the receiving application processed a payment.",
+          "reason": "TCP confirms transport delivery, not business completion.",
+          "objective": "Explain how a sender detects and recovers missing data."
+        },
+        {
+          "slug": "congestion-control",
+          "title": "Flow control vs congestion control",
+          "summary": "Flow control protects the receiver’s buffers. Congestion control limits pressure on the network path.",
+          "example": "A receiver allows 64 KB but the sender’s congestion window allows 16 KB. At most 16 KB may be outstanding under these limits.",
+          "diagram": "flight ≤ min(receiver window, congestion window)",
+          "check": [
+            "Which limit reflects receiver space?",
+            "Advertised receive window",
+            "Congestion window",
+            "The receiver reports available capacity."
+          ],
+          "claim": "A large receiver buffer eliminates network congestion.",
+          "reason": "Other traffic can still overload shared links.",
+          "objective": "Distinguish a slow receiver from an overloaded path."
+        },
+        {
+          "slug": "ports",
+          "title": "Ports and sockets",
+          "summary": "Ports distinguish transport endpoints on a host. A socket is an operating system handle for communication.",
+          "example": "A browser opens a temporary local port to a server on TCP 443. Another client can use the same server port with a different connection tuple.",
+          "diagram": "client IP:51000 → server IP:443",
+          "check": [
+            "What distinguishes simultaneous TCP connections?",
+            "Both address and port pairs",
+            "Server port alone",
+            "The endpoint combination identifies a connection within TCP."
+          ],
+          "claim": "A port uniquely identifies a machine.",
+          "reason": "Many hosts can use the same port.",
+          "objective": "Map an incoming connection to the correct application."
+        }
+      ],
+      "description": "Compare how endpoints establish connections, recover losses and manage traffic."
+    },
+    {
+      "title": "Application layer",
+      "lessons": [
+        {
+          "slug": "dns",
+          "title": "DNS resolution",
+          "summary": "DNS translates names to records through a hierarchy of name servers and caches.",
+          "example": "On a cache miss a resolver asks a root server, then a top-level domain server and finally an authoritative server. It caches the answer for its lifetime.",
+          "diagram": "name → resolver → address record",
+          "check": [
+            "What reduces repeat lookups?",
+            "Cached records",
+            "Longer URLs",
+            "A valid cached answer can be reused."
+          ],
+          "claim": "All users see a DNS change immediately.",
+          "reason": "Cached records can remain valid until expiry.",
+          "objective": "Follow a name lookup through caches and DNS servers."
+        },
+        {
+          "slug": "http",
+          "title": "HTTP requests and responses",
+          "summary": "HTTP pairs a request method, path and headers with a response status, headers and optional body.",
+          "example": "A client asks for a product. A successful response carries its data while a missing resource may produce 404.",
+          "diagram": "GET /items/7 → 200 OK + body",
+          "check": [
+            "What describes the outcome?",
+            "Status code",
+            "Request path alone",
+            "The server reports its result in the response."
+          ],
+          "claim": "A 200 response guarantees the data is accurate.",
+          "reason": "Successful transfer cannot validate the business facts.",
+          "objective": "Read a request and interpret its response status."
+        },
+        {
+          "slug": "https",
+          "title": "HTTPS and TLS basics",
+          "summary": "HTTPS protects HTTP in transit using TLS. Certificate verification helps authenticate the server name.",
+          "example": "A browser checks the server certificate and completes a secure handshake before exchanging protected page data.",
+          "diagram": "verify identity → establish keys → protected HTTP",
+          "check": [
+            "What protects the connection?",
+            "TLS",
+            "A DNS name alone",
+            "TLS provides confidentiality and integrity for traffic."
+          ],
+          "claim": "A valid certificate guarantees honest content.",
+          "reason": "It provides evidence of endpoint identity, not editorial trust.",
+          "objective": "Explain how a browser authenticates a server and protects data in transit."
+        },
+        {
+          "slug": "http-versions",
+          "title": "HTTP/1.1, HTTP/2 and HTTP/3",
+          "summary": "HTTP versions retain request semantics while changing transport. HTTP/1.1 commonly uses several TCP connections, HTTP/2 multiplexes streams on TCP and HTTP/3 uses QUIC over UDP.",
+          "example": "If a TCP segment is lost, several HTTP/2 streams may wait. QUIC can continue delivering unaffected streams independently.",
+          "diagram": "HTTP/2 → TCP · HTTP/3 → QUIC → UDP",
+          "check": [
+            "Which protocol underlies HTTP/3?",
+            "QUIC",
+            "Plain TCP",
+            "QUIC supplies reliable streams over UDP."
+          ],
+          "claim": "HTTP/3 makes all packet loss irrelevant.",
+          "reason": "Lost bytes still require recovery for the affected stream.",
+          "objective": "Compare the effects of loss on concurrent requests."
+        },
+        {
+          "slug": "cookies",
+          "title": "Cookies, sessions and caching",
+          "summary": "A cookie is browser-held data sent with matching requests. A session links requests to state. A cache stores reusable responses.",
+          "example": "A shop checks a session cookie to find a cart. It can cache public images separately from personalised pages.",
+          "diagram": "cookie → session lookup · image → cache",
+          "check": [
+            "Which stores reusable responses?",
+            "Cache",
+            "Session ID alone",
+            "A cache avoids fetching the same content repeatedly."
+          ],
+          "claim": "Personalised responses are always safe in a shared cache.",
+          "reason": "Reuse rules need to prevent cross-user disclosure.",
+          "objective": "Separate identity state from reusable response data."
+        },
+        {
+          "slug": "rest-websockets",
+          "title": "REST APIs and WebSockets",
+          "summary": "A REST-style API exposes resources through HTTP operations. WebSockets maintain a two-way message channel.",
+          "example": "Fetch an existing conversation with GET. Subscribe to new messages over a long-lived connection.",
+          "diagram": "GET history → open socket ↔ updates",
+          "check": [
+            "Which supports ongoing two-way messages?",
+            "WebSocket",
+            "A completed GET alone",
+            "Either endpoint can send while connected."
+          ],
+          "claim": "A socket automatically restores missed messages.",
+          "reason": "Reconnect logic needs a cursor or snapshot.",
+          "objective": "Choose between requesting a resource and maintaining a live channel."
+        },
+        {
+          "slug": "proxies",
+          "title": "Proxies, reverse proxies and VPNs",
+          "summary": "A forward proxy represents clients, a reverse proxy fronts servers and a VPN creates a private network tunnel.",
+          "example": "An employee connects through a VPN to reach an internal service. A reverse proxy routes the service request to a backend.",
+          "diagram": "client → tunnel → reverse proxy → service",
+          "check": [
+            "Which commonly fronts a pool of servers?",
+            "Reverse proxy",
+            "Browser cache",
+            "It accepts requests on behalf of backends."
+          ],
+          "claim": "A VPN automatically authorises access to every application.",
+          "reason": "Each service can still enforce identity and permissions.",
+          "objective": "Identify who each intermediary represents and what it forwards."
+        }
+      ],
+      "description": "Follow a browser request from name lookup through a secure exchange."
+    },
+    {
+      "title": "Security and applications",
+      "lessons": [
+        {
+          "slug": "firewalls",
+          "title": "Firewalls and basic network security",
+          "summary": "Firewalls allow or reject traffic based on policy. Stateful rules can track which connections are established.",
+          "example": "A server accepts HTTPS from visitors while administration traffic is restricted to a management network.",
+          "diagram": "traffic → policy check → allow or deny",
+          "check": [
+            "Which principle reduces exposed services?",
+            "Allow only required traffic",
+            "Open every port",
+            "A narrower policy limits reachable services."
+          ],
+          "claim": "Allowed traffic is always harmless.",
+          "reason": "Applications still need validation, updates and access controls.",
+          "objective": "Decide which network traffic a rule permits."
+        },
+        {
+          "slug": "edge-networks",
+          "title": "CDNs and edge networks",
+          "summary": "A content delivery network serves reusable content from distributed edge locations closer to users.",
+          "example": "An edge fetches an image from origin on a miss. Nearby viewers can reuse the valid copy.",
+          "diagram": "viewer → edge → origin on miss",
+          "check": [
+            "What can a cache hit avoid?",
+            "Origin request",
+            "All network traffic",
+            "The edge already has a usable copy."
+          ],
+          "claim": "Every edge stores every asset forever.",
+          "reason": "Capacity limits and freshness policies control retention.",
+          "objective": "Trace an edge cache hit and a miss."
+        },
+        {
+          "slug": "opening-a-site",
+          "title": "What happens when you open a website?",
+          "summary": "Opening a site combines name resolution, transport setup, protected requests and browser rendering.",
+          "example": "On a fresh HTTPS visit over TCP, resolve the host and establish TCP and TLS. Fetch HTML, discover styles and scripts, then render.",
+          "diagram": "DNS → TCP → TLS → HTTP → render",
+          "check": [
+            "What discovers additional page assets?",
+            "Parsing HTML",
+            "ARP alone",
+            "HTML references scripts, styles and images."
+          ],
+          "claim": "Every navigation opens a brand new connection.",
+          "reason": "Caches and connection reuse can skip work.",
+          "objective": "Connect name resolution, secure transport and page delivery."
+        },
+        {
+          "slug": "network-review",
+          "title": "Networking interview revision and scenarios",
+          "summary": "Break a slow page into lookup, connection, server wait, transfer and rendering stages.",
+          "example": "A timing trace shows fast DNS and connection setup but a long wait for the first response byte. Inspect backend timing and network delay.",
+          "diagram": "lookup → connect → first byte → download",
+          "check": [
+            "Which measurement isolates name resolution?",
+            "DNS timing",
+            "Page size",
+            "It measures how long the lookup took."
+          ],
+          "claim": "A fast ping proves a web application is fast.",
+          "reason": "Ping omits application work and rendering.",
+          "objective": "Isolate the first failing step in a web request."
+        }
+      ],
+      "description": "Diagnose web requests across firewalls, caches and edge servers."
+    }
+  ],
+  "system-design": [
+    {
+      "title": "Design foundations",
+      "lessons": [
+        {
+          "slug": "client-server",
+          "title": "Client-server architecture",
+          "summary": "A client asks for an operation and a server handles it using shared resources.",
+          "example": "A weather app requests a forecast. The service reads weather data and returns a compact response.",
+          "diagram": "app → forecast service → data store",
+          "check": [
+            "Who normally enforces access to stored records?",
+            "Server",
+            "Client display alone",
+            "Clients cannot be trusted to enforce shared policy."
+          ],
+          "claim": "One server role always means one machine.",
+          "reason": "Many machines can implement a single service.",
+          "objective": "Trace a request from a client to a service and back."
+        },
+        {
+          "slug": "requirements",
+          "title": "Functional and non-functional requirements",
+          "summary": "Functional requirements specify behaviour. Non-functional requirements specify qualities such as speed and reliability.",
+          "example": "A chat app must send messages. A separate goal requires 95% of deliveries within one second under a defined load.",
+          "diagram": "send message · p95 delivery ≤ 1 s",
+          "check": [
+            "Which is a measurable quality goal?",
+            "95% within one second",
+            "Send messages",
+            "A percentile and threshold define an observable target."
+          ],
+          "claim": "A system is well specified by saying it should be fast.",
+          "reason": "Choose a workload, measurement and threshold.",
+          "objective": "Turn a feature request into behaviour and measurable targets."
+        },
+        {
+          "slug": "service-metrics",
+          "title": "Latency, throughput and availability",
+          "summary": "Latency measures time per operation. Throughput counts completed work per interval. Availability measures usable service over a defined window.",
+          "example": "A service completes 500 reads per second but some take two seconds. Inspect the slowest percentiles separately.",
+          "diagram": "throughput = completions ÷ time",
+          "check": [
+            "Which reveals slow tail requests?",
+            "99th percentile latency",
+            "Request count alone",
+            "The percentile describes a high point in the duration distribution."
+          ],
+          "claim": "High throughput guarantees high availability.",
+          "reason": "A service can process many successes while rejecting other requests.",
+          "objective": "Distinguish response time, capacity and uptime."
+        },
+        {
+          "slug": "estimation",
+          "title": "Estimating traffic and storage requirements",
+          "summary": "Estimate traffic and storage from users, actions, payload sizes and retention before choosing machines.",
+          "example": "One million daily users making ten reads produce ten million reads a day. Divide by 86,400 for roughly 116 per second on average. One million 1 KB records add about 1 GB before copies.",
+          "diagram": "daily events × bytes × retention days",
+          "check": [
+            "What should capacity planning add to average traffic?",
+            "Peak headroom",
+            "Only the average",
+            "Traffic clusters around busy periods."
+          ],
+          "claim": "Replication has no storage cost.",
+          "reason": "Multiple stored copies increase physical usage.",
+          "objective": "Estimate peak requests per second and daily storage."
+        },
+        {
+          "slug": "scaling",
+          "title": "Vertical vs horizontal scaling",
+          "summary": "Vertical scaling strengthens one machine. Horizontal scaling adds machines and distributes requests.",
+          "example": "Give a service more memory first. When one host reaches its limit, route traffic across interchangeable workers.",
+          "diagram": "one larger node ↔ several workers",
+          "check": [
+            "Which option adds worker instances?",
+            "Horizontal",
+            "Vertical",
+            "Work spreads across more machines."
+          ],
+          "claim": "Doubling web workers always doubles throughput.",
+          "reason": "A shared database can remain the bottleneck.",
+          "objective": "Choose between a larger machine and more machines."
+        }
+      ],
+      "description": "Translate product goals into traffic estimates and capacity choices."
+    },
+    {
+      "title": "Storage and data",
+      "lessons": [
+        {
+          "slug": "sql-nosql",
+          "title": "SQL vs NoSQL",
+          "summary": "Relational databases organise rows with constraints and joins. Nonrelational systems include document, key-value and graph stores with different query models.",
+          "example": "An order ledger may benefit from relational constraints. A product catalogue often reads a complete document by ID.",
+          "diagram": "orders ↔ line items · product ID → document",
+          "check": [
+            "What should drive storage choice?",
+            "Queries and invariants",
+            "A popularity ranking",
+            "Access patterns and correctness needs shape the trade-offs."
+          ],
+          "claim": "All nonrelational stores lack transactions.",
+          "reason": "Capabilities vary by engine.",
+          "objective": "Match a data model to its queries and constraints."
+        },
+        {
+          "slug": "db-indexes",
+          "title": "Database indexes",
+          "summary": "An index is an extra lookup structure that trades storage and write work for faster reads.",
+          "example": "A directory sorted by email can locate a matching entry without inspecting every profile. An email change must also update that directory.",
+          "diagram": "email → tree index → row",
+          "check": [
+            "What gets more expensive with extra indexes?",
+            "Writes",
+            "Only display layout",
+            "Affected index entries need maintenance."
+          ],
+          "claim": "A tree index always beats a table scan.",
+          "reason": "Reading most rows may favour a sequential scan.",
+          "objective": "Decide when faster lookups justify extra write work."
+        },
+        {
+          "slug": "replication",
+          "title": "Replication and read replicas",
+          "summary": "Replication maintains copies of data. Read replicas can handle queries while a primary accepts writes.",
+          "example": "A profile change commits at the primary. A delayed replica briefly displays the previous name.",
+          "diagram": "primary → change log → replica",
+          "check": [
+            "Why might a fresh read look stale?",
+            "Replication lag",
+            "A smaller font",
+            "Asynchronous copies can trail committed updates."
+          ],
+          "claim": "A replica replaces backups.",
+          "reason": "Deletion and corruption can replicate too.",
+          "objective": "Predict what a reader can see while replication lags."
+        },
+        {
+          "slug": "sharding",
+          "title": "Partitioning and sharding",
+          "summary": "Sharding distributes different records across partitions using a routing key.",
+          "example": "Hash customer IDs into four partitions. Requests for one customer go to one shard, but a global report may need every shard.",
+          "diagram": "customer ID → partition function → shard",
+          "check": [
+            "What creates a hot shard?",
+            "Uneven demand",
+            "Equal traffic everywhere",
+            "A popular key concentrates requests."
+          ],
+          "claim": "Adding a shard automatically balances old data.",
+          "reason": "Records may need migration and routing changes.",
+          "objective": "Choose a partition key and spot an uneven load."
+        },
+        {
+          "slug": "cap",
+          "title": "Consistency, availability and partition tolerance (CAP)",
+          "summary": "During a network partition a distributed system cannot guarantee both linearizable reads and writes and a successful response to every request at a nonfailed node.",
+          "example": "Two replicas lose contact. Refusing an unconfirmed write preserves a single agreed order, while accepting independent writes risks conflict.",
+          "diagram": "replica A × replica B → wait or accept divergence",
+          "check": [
+            "When is the trade-off unavoidable?",
+            "During a partition",
+            "Only during backups",
+            "Isolated nodes cannot coordinate while responding to every request."
+          ],
+          "claim": "CAP means freely choosing any two properties forever.",
+          "reason": "The conflict specifically arises while communication is partitioned.",
+          "objective": "Explain the choice a service faces during a network split."
+        },
+        {
+          "slug": "consistency",
+          "title": "Strong vs eventual consistency",
+          "summary": "Linearizable operations appear in a single order respecting real time. Eventual consistency allows replicas to converge after updates stop.",
+          "example": "A seat claim needs one authoritative result. A public view count can often lag briefly.",
+          "diagram": "write → immediate visibility or later convergence",
+          "check": [
+            "Which usually tolerates stale reads better?",
+            "View count",
+            "Last seat ownership",
+            "A small display delay is less harmful than a conflicting sale."
+          ],
+          "claim": "Eventual consistency promises a fixed delay.",
+          "reason": "A specific deadline needs an additional guarantee.",
+          "objective": "Choose a read guarantee for a user-visible update."
+        }
+      ],
+      "description": "Choose a storage model and predict what readers see when data is distributed."
+    },
+    {
+      "title": "Distributed architecture",
+      "lessons": [
+        {
+          "slug": "load-balancing",
+          "title": "Load balancers and health checks",
+          "summary": "A load balancer distributes requests among healthy backends. Health probes decide who remains eligible.",
+          "example": "Three workers take turns. After repeated failed checks remove one, route new work to the other two.",
+          "diagram": "client → balancer → healthy workers",
+          "check": [
+            "What should happen to an unhealthy worker?",
+            "Drain or remove it",
+            "Send it every new request",
+            "Routing away limits failures."
+          ],
+          "claim": "A health check proves every dependency works.",
+          "reason": "A shallow probe can miss partial failures.",
+          "objective": "Route requests around an unhealthy instance."
+        },
+        {
+          "slug": "caching",
+          "title": "Caching and eviction",
+          "summary": "A cache stores reusable results near readers. Eviction makes room and expiration limits freshness.",
+          "example": "A two-entry cache holds A and B. Read A, then insert C. Least recently used eviction drops B.",
+          "diagram": "A B → B A → A C",
+          "check": [
+            "What is a cache miss?",
+            "No usable cached entry",
+            "A successful cached read",
+            "The caller must fetch or compute the result."
+          ],
+          "claim": "Eviction and expiration mean exactly the same thing.",
+          "reason": "Capacity pressure and age are different reasons for removal.",
+          "objective": "Explain when to reuse, expire or evict an entry."
+        },
+        {
+          "slug": "edge-caching",
+          "title": "CDNs and edge caching",
+          "summary": "Edge caches reduce origin traffic by sharing valid responses near users.",
+          "example": "Publish a versioned script. The first regional request fills a cache and later requests reuse that version.",
+          "diagram": "browser → nearby cache → origin",
+          "check": [
+            "What helps ship an updated static file?",
+            "Versioned URL",
+            "Changing only the origin timestamp on a long-lived cached URL",
+            "A new cache key selects the new object."
+          ],
+          "claim": "Private account pages should always share a global cache key.",
+          "reason": "Shared keys can expose one user’s data to another.",
+          "objective": "Separate cacheable assets from personalised responses."
+        },
+        {
+          "slug": "message-queues",
+          "title": "Message queues and brokers",
+          "summary": "A broker buffers jobs between producers and workers so slow tasks can run asynchronously.",
+          "example": "Store a receipt job durably, return to checkout and let a worker acknowledge after sending.",
+          "diagram": "producer → queue → worker → acknowledgement",
+          "check": [
+            "When can a job be redelivered?",
+            "Acknowledgement lost",
+            "Only when no job exists",
+            "The broker may not know the work succeeded."
+          ],
+          "claim": "Queues create unlimited processing capacity.",
+          "reason": "If arrivals exceed service rate, delay grows.",
+          "objective": "Trace a job through delivery, acknowledgement and retry."
+        },
+        {
+          "slug": "pub-sub",
+          "title": "Publish-subscribe architecture",
+          "summary": "A publisher sends an event to a topic. Separate subscriptions let different consumers react independently.",
+          "example": "Publish OrderPlaced once. Inventory and notification services each consume their own copy.",
+          "diagram": "order topic → stock subscription + email subscription",
+          "check": [
+            "How can both services receive the event?",
+            "Separate subscriptions",
+            "Compete for one work item",
+            "Each subscription tracks its own delivery."
+          ],
+          "claim": "Every broker guarantees permanent replay.",
+          "reason": "Retention depends on broker configuration.",
+          "objective": "Distinguish broadcasting an event from distributing work."
+        },
+        {
+          "slug": "realtime",
+          "title": "WebSockets and real-time updates",
+          "summary": "WebSockets let a client and server exchange messages over one connection. A gateway manages the open sockets.",
+          "example": "Two gateways serve fans of one match. Both subscribe to the match feed and forward updates to local viewers.",
+          "diagram": "event → gateways → connected clients",
+          "check": [
+            "What state does a gateway need?",
+            "Subscriptions per connection",
+            "Every user password",
+            "It must know which sockets should receive each event."
+          ],
+          "claim": "An open socket proves every update reached the screen.",
+          "reason": "Disconnections and slow clients require recovery.",
+          "objective": "Recover a live client after a missed update."
+        },
+        {
+          "slug": "service-boundaries",
+          "title": "Monolith vs microservices",
+          "summary": "A monolith deploys together. Microservices deploy separately and communicate across process boundaries.",
+          "example": "Split reporting from checkout only when independent scaling or releases justify the network and operations work.",
+          "diagram": "checkout → reporting API → report store",
+          "check": [
+            "What cost comes with remote calls?",
+            "Partial failures",
+            "Guaranteed instant responses",
+            "The caller and receiver can fail independently."
+          ],
+          "claim": "A monolith cannot be modular.",
+          "reason": "Internal modules can have strong boundaries.",
+          "objective": "Weigh independent deployment against cross-service complexity."
+        },
+        {
+          "slug": "api-gateway",
+          "title": "API gateways and rate limiting",
+          "summary": "An API gateway routes external requests and applies shared policies. Rate limits bound accepted traffic by identity or another key.",
+          "example": "A token bucket holds ten requests and refills one per second. Ten simultaneous requests empty it and the next may receive HTTP 429.",
+          "diagram": "client → quota check → service",
+          "check": [
+            "What allows short bursts?",
+            "Saved tokens",
+            "A permanently empty bucket",
+            "Unused capacity accumulates up to the bucket limit."
+          ],
+          "claim": "One independent counter per server enforces a global total automatically.",
+          "reason": "Distributed limits need coordination or assigned shares.",
+          "objective": "Place a request limit and define what happens when it is exceeded."
+        },
+        {
+          "slug": "idempotency",
+          "title": "Idempotency, retries and timeouts",
+          "summary": "An idempotent operation has the same intended effect when repeated. A timeout leaves the result unknown.",
+          "example": "A checkout retries a timed-out request using the same operation key. The service finds its recorded outcome instead of creating another charge.",
+          "diagram": "key → atomic claim → result → replay",
+          "check": [
+            "What identifies one logical retry group?",
+            "Stable operation key",
+            "New key on every attempt",
+            "Retries can be linked to the original outcome."
+          ],
+          "claim": "A timeout means nothing happened.",
+          "reason": "The reply may have been lost after a successful commit.",
+          "objective": "Retry an uncertain operation without repeating its effect."
+        },
+        {
+          "slug": "circuit-breakers",
+          "title": "Circuit breakers and graceful degradation",
+          "summary": "A circuit breaker stops repeated calls to a failing dependency. Graceful degradation keeps safe features available.",
+          "example": "Recommendations time out repeatedly. Open the circuit, show popular items and later permit a small recovery probe.",
+          "diagram": "closed → open → half-open probe",
+          "check": [
+            "What does an open breaker do?",
+            "Reject calls quickly",
+            "Send unlimited retries",
+            "Fast failure protects resources during an outage."
+          ],
+          "claim": "Every feature can safely return made-up data.",
+          "reason": "Sensitive actions must report uncertainty or fail safely.",
+          "objective": "Limit repeated calls to an unhealthy dependency."
+        }
+      ],
+      "description": "Route traffic, move work into the background and contain failures."
+    },
+    {
+      "title": "Reliability and security",
+      "lessons": [
+        {
+          "slug": "authz",
+          "title": "Authentication vs authorization",
+          "summary": "Authentication verifies identity. Authorization checks whether that identity may perform a specific action.",
+          "example": "A student signs in successfully. The server still checks course permissions before accepting an instructor-only edit.",
+          "diagram": "identity → permission check → action",
+          "check": [
+            "Which check decides editing rights?",
+            "Authorization",
+            "Authentication alone",
+            "Identity establishes who is asking, not what is allowed."
+          ],
+          "claim": "Hiding an edit button enforces access.",
+          "reason": "The server must check each protected operation.",
+          "objective": "Separate proof of identity from permission to act."
+        },
+        {
+          "slug": "oauth",
+          "title": "Sessions, tokens and basic OAuth",
+          "summary": "A session maintains continuity across requests. A token represents a grant or claim. OAuth delegates access with limited permissions.",
+          "example": "A calendar app requests read access. After consent it obtains an access token and sends it to the calendar API.",
+          "diagram": "consent → authorization code → access token → API",
+          "check": [
+            "What limits delegated permissions?",
+            "Scopes",
+            "Screen width",
+            "Scopes describe the access requested and granted."
+          ],
+          "claim": "OAuth alone defines a login identity protocol.",
+          "reason": "OpenID Connect adds an identity layer.",
+          "objective": "Distinguish maintaining a login from delegating access."
+        },
+        {
+          "slug": "observability",
+          "title": "Logging, metrics and distributed tracing",
+          "summary": "Logs record events, metrics summarise behaviour and traces connect steps of one request across services.",
+          "example": "A latency chart spikes. Follow a slow trace to a database call and inspect the relevant error log.",
+          "diagram": "metric → trace → log",
+          "check": [
+            "Which connects spans across services?",
+            "Trace ID",
+            "File extension",
+            "A shared identifier ties related operations together."
+          ],
+          "claim": "More logs always improve diagnosis.",
+          "reason": "Unstructured noise can hide signals and sensitive data needs protection.",
+          "objective": "Combine measurements, event records and request traces to isolate latency."
+        },
+        {
+          "slug": "redundancy",
+          "title": "Single points of failure and redundancy",
+          "summary": "A single point of failure can stop the whole service. Independent redundancy provides another path.",
+          "example": "Two web servers share one database. Losing that database still breaks both, so add a tested failover path.",
+          "diagram": "two frontends → one database → shared risk",
+          "check": [
+            "What remains vulnerable here?",
+            "The single database",
+            "Only the UI colour",
+            "Every request still depends on it."
+          ],
+          "claim": "Two machines on one power circuit survive any power failure.",
+          "reason": "Shared infrastructure can fail together.",
+          "objective": "Find a shared dependency that defeats redundancy."
+        },
+        {
+          "slug": "trade-offs",
+          "title": "Design trade-offs: cost, scalability and reliability",
+          "summary": "Design choices trade cost, scale and reliability. Start with measurable goals and the cost of failure.",
+          "example": "A classroom tool may tolerate overnight recovery. A checkout may justify independent replicas and rapid failover.",
+          "diagram": "failure impact → target → costed design",
+          "check": [
+            "What helps choose between two designs?",
+            "Measured workload and goals",
+            "Machine count alone",
+            "Resource spending should address actual risks."
+          ],
+          "claim": "Adding replicas has no operational cost.",
+          "reason": "Copies need monitoring, capacity and coordination.",
+          "objective": "Compare the cost and failure behaviour of two designs."
+        }
+      ],
+      "description": "Control access, trace failures and weigh the cost of redundancy."
+    },
+    {
+      "title": "Real-world case studies",
+      "lessons": [
+        {
+          "slug": "shortener",
+          "title": "Design a URL shortener",
+          "summary": "A URL shortener maps a compact identifier to a destination and redirects readers.",
+          "example": "Create a code under a uniqueness constraint. On lookup, resolve it and return an HTTP redirect with a Location header.",
+          "diagram": "POST URL → code · GET code → redirect",
+          "check": [
+            "What prevents one code mapping to two destinations?",
+            "Unique constraint",
+            "Shorter keys alone",
+            "A collision is rejected and can be retried."
+          ],
+          "claim": "Permanent redirects are always best for editable links.",
+          "reason": "Browsers may retain an old destination.",
+          "objective": "Plan unique short codes and safe redirect handling."
+        },
+        {
+          "slug": "chat",
+          "title": "Design a real-time chat application",
+          "summary": "A durable chat design separates message acceptance from immediate delivery.",
+          "example": "Store a message with a client ID and conversation sequence. Push it to connected recipients and let reconnecting devices fetch missed messages.",
+          "diagram": "sender → message log → gateway → recipient",
+          "check": [
+            "What supports offline catch-up?",
+            "Stored history",
+            "An expired connection",
+            "A cursor can locate messages after the last seen one."
+          ],
+          "claim": "A server acknowledgement proves the recipient read the message.",
+          "reason": "Read receipts require another signal.",
+          "objective": "Trace message persistence, delivery and reconnection."
+        },
+        {
+          "slug": "scoreboard",
+          "title": "Design a live sports scoreboard",
+          "summary": "A scoreboard can derive current state from an ordered stream of match events.",
+          "example": "Accept a verified delivery once, update runs and publish the new version. Reconnecting fans request the latest snapshot.",
+          "diagram": "feed → score processor → topic → fans",
+          "check": [
+            "What helps reject an older score?",
+            "Version number",
+            "Screen brightness",
+            "A monotonically increasing version orders revisions."
+          ],
+          "claim": "A correction must increase the run total.",
+          "reason": "A correction can decrease runs while advancing the version.",
+          "objective": "Order updates and recover a viewer after a dropped connection."
+        },
+        {
+          "slug": "ticket-booking",
+          "title": "Design a ticket booking system",
+          "summary": "A booking service must enforce one active owner per seat and event.",
+          "example": "Reserve a free seat atomically, give the hold an expiry and confirm payment only against the current hold. Reconcile late responses.",
+          "diagram": "available → held → sold or released",
+          "check": [
+            "What prevents competing holds?",
+            "Atomic conditional update",
+            "Two independent availability reads",
+            "Only one update can claim the same free state."
+          ],
+          "claim": "A cached seat map proves ownership.",
+          "reason": "A cached display may lag the authoritative record.",
+          "objective": "Protect a seat claim while a customer pays."
+        },
+        {
+          "slug": "streaming",
+          "title": "Design a video streaming platform",
+          "summary": "Streaming services can encode a video at several bitrates and expose a list of short segments.",
+          "example": "A player reads a manifest, fetches chunks through a nearby edge and selects a smaller next chunk when throughput drops.",
+          "diagram": "encode → segments → edge → player buffer",
+          "check": [
+            "What does a playback buffer absorb?",
+            "Short delivery delays",
+            "An unlimited outage",
+            "Previously downloaded media buys time."
+          ],
+          "claim": "The player must use one quality for the whole video.",
+          "reason": "Compatible segment boundaries allow quality switches.",
+          "objective": "Connect encoding, edge delivery and quality selection."
+        },
+        {
+          "slug": "payments",
+          "title": "Design an online payment system",
+          "summary": "Model a payment as a durable state machine with a stable operation ID and an auditable record of money movement.",
+          "example": "Create a pending attempt and call the provider. If the reply is lost, reconcile by reference before marking success or failure.",
+          "diagram": "pending → confirmed or failed · unknown → reconcile",
+          "check": [
+            "What should a lost reply trigger?",
+            "Status lookup",
+            "An immediate new charge",
+            "The provider may already have accepted the original request."
+          ],
+          "claim": "A client success screen alone settles the ledger.",
+          "reason": "Trusted provider evidence and internal records must agree.",
+          "objective": "Reconcile an uncertain payment with a durable record."
+        },
+        {
+          "slug": "design-interview",
+          "title": "System design interview walkthrough",
+          "summary": "A design interview tests how you turn requirements into choices and defend trade-offs.",
+          "example": "For a file service, estimate uploads and downloads, sketch metadata and object storage, then investigate a hot download and a regional outage.",
+          "diagram": "requirements → estimates → API → data → failures",
+          "check": [
+            "What should precede choosing a database?",
+            "Access patterns",
+            "Picking the trendiest tool",
+            "The data model must support the required reads and writes."
+          ],
+          "claim": "A diagram without failure handling completes a design.",
+          "reason": "Explain limits, observability and recovery.",
+          "objective": "Present requirements, capacity, architecture and a failure scenario in sequence."
+        }
+      ],
+      "description": "Practise six end-to-end designs and explain the decisions in an interview."
+    }
+  ]
+}

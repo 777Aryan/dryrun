@@ -1,0 +1,17 @@
+node_modules
+.next
+*.tsbuildinfo
+.env*
+!.env.example
+
+.checkpoints/
+.sandbox/
+
+.vercel/
+
+.DS_Store
+*.log
+*.pem
+*.key
+next-env.d.ts
+/dryrun-binary-search-landscape.mp4

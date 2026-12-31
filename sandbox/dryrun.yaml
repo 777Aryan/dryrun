@@ -1,0 +1,23 @@
+base:
+- template:_images/alpine-3.24
+cpus: 2
+memory: 2GiB
+disk: 8GiB
+mounts: []
+containerd:
+  system: false
+  user: false
+provision:
+- mode: system
+  script: |
+    #!/bin/sh
+    set -eu
+    apk add docker
+    addgroup "{{.User}}" docker || true
+    rc-update add docker default
+    service docker start
+portForwards:
+- guestSocket: /var/run/docker.sock
+  hostSocket: "{{.Dir}}/sock/docker.sock"
+- guestIP: "0.0.0.0"
+  ignore: true

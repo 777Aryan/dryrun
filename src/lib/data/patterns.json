@@ -1,0 +1,1034 @@
+{
+  "pseudocode": {
+    "summary": "Before coding, identify inputs, the required output and a rule you can test. Pseudocode expresses that rule without language syntax.",
+    "trace": [
+      "Count passing scores in [40,60,85] with a cutoff of 60.",
+      "Start at zero. Skip 40, then count 60 and 85.",
+      "Return 2 even though the final score was 85."
+    ],
+    "syntax": "if score ≥ cutoff: count += 1",
+    "time": "O(n)",
+    "cost": "Read each score once. One counter uses O(1) space.",
+    "trap": "Include equality. An empty class gives zero.",
+    "check": [
+      "What should the plan specify for an empty class?",
+      "Return zero",
+      "Return the cutoff",
+      "No scores qualify, so the initial counter is already correct."
+    ],
+    "apply": [
+      "How many values pass a cutoff of 5 in [5,4,5]?",
+      "2",
+      "0",
+      "The inclusive rule accepts both copies of 5."
+    ]
+  },
+  "arrays-strings": {
+    "summary": "Use a zero-based index to reach a particular array element or byte in a C++ string directly.",
+    "trace": [
+      "Take the ASCII string CODE of length 4.",
+      "Index 0 reads C and index 2 reads D.",
+      "The last index is 4 − 1 = 3, giving E."
+    ],
+    "syntax": "if 0 ≤ i < n: read a[i]",
+    "time": "O(1)",
+    "cost": "A fixed-width element is at base + i × width. Reading it uses constant space.",
+    "trap": "Check bounds before access. A UTF-8 character may occupy several bytes.",
+    "check": [
+      "Which index reads O in CODE?",
+      "1",
+      "2",
+      "C occupies index zero."
+    ],
+    "apply": [
+      "Which condition safely checks a signed index?",
+      "0 ≤ i < n",
+      "0 ≤ i ≤ n",
+      "The final valid index is n − 1."
+    ]
+  },
+  "time-complexity": {
+    "summary": "Count how often the main operation runs as input grows. Add consecutive phases and sum inner work across outer iterations.",
+    "trace": [
+      "Start i at 1 and double while i < 16.",
+      "Visit 1, 2, 4 and 8.",
+      "At 16 the loop stops after four visits."
+    ],
+    "syntax": "while i < n: i *= 2",
+    "time": "O(log n)",
+    "cost": "Each step doubles the index, reaching n after about log₂ n iterations. One index takes O(1) space.",
+    "trap": "Starting at zero never advances. Guard against overflow.",
+    "check": [
+      "How many visits for n = 9?",
+      "4",
+      "3",
+      "Eight still satisfies the strict bound."
+    ],
+    "apply": [
+      "What happens when a doubling loop starts at zero with a positive bound?",
+      "It never reaches the bound",
+      "It takes one step",
+      "Multiplying zero by two still gives zero."
+    ]
+  },
+  "space-complexity": {
+    "summary": "Track peak live storage when memory is limited. Auxiliary space excludes the input and usually the returned output.",
+    "trace": [
+      "Sum three values using a running total.",
+      "After 4 and 2 the total holds 6. Adding 7 replaces it with 13.",
+      "No previous total needs to stay live."
+    ],
+    "syntax": "total += value",
+    "time": "O(n)",
+    "cost": "One addition per value takes linear time. The accumulator needs O(1) extra space, while copying the array needs O(n).",
+    "trap": "Count recursive frames even without an explicit array.",
+    "check": [
+      "What does a full extra copy cost?",
+      "O(n) space",
+      "O(1) space",
+      "Every element needs another slot."
+    ],
+    "apply": [
+      "How many old totals must be saved to compute just the sum?",
+      "None",
+      "All of them",
+      "The current total already includes earlier values."
+    ]
+  },
+  "sorting": {
+    "summary": "Choose a sort by input order, memory and stability. Bubble swaps neighbours, insertion grows a sorted prefix, merge combines sorted halves and quicksort partitions around a pivot.",
+    "trace": [
+      "For [3,1,2], one bubble pass moves 3 to the end. Insertion shifts 3 to insert 1, then 2.",
+      "Merge [3] with sorted [1,2] by repeatedly taking the smaller front.",
+      "Partition around 2 into [1], 2, [3]. All four yield [1,2,3]."
+    ],
+    "syntax": "merge(left, right) → take smaller front first",
+    "time": "O(n log n) for merge sort",
+    "cost": "Merge scans n items across each of log n levels with O(n) buffer space. Bubble and insertion use O(1) space and quadratic worst time. Randomised quicksort averages O(n log n) time and O(log n) stack, worst O(n²) time and O(n) stack.",
+    "trap": "Equal keys need careful tie handling. Repeated extreme pivots give uneven splits.",
+    "check": [
+      "Which sort naturally exploits a nearly sorted prefix?",
+      "Insertion",
+      "Standard merge",
+      "Insertion moves a new item only past larger neighbours."
+    ],
+    "apply": [
+      "Which quicksort split risks quadratic work?",
+      "0 and n − 1 repeatedly",
+      "Two nearly equal halves",
+      "Removing just one pivot per level makes the work sum like n + (n − 1) + …"
+    ]
+  },
+  "linear-scan": {
+    "summary": "Keep a running answer when each item can update a small summary, such as a maximum.",
+    "trace": [
+      "Find the largest of [−4,−2,−7].",
+      "Start at −4 and replace it with −2.",
+      "Ignore −7 and return −2."
+    ],
+    "syntax": "best = max(best, x)",
+    "time": "O(n)",
+    "cost": "Every item could win. Only the current best is needed, so space is O(1).",
+    "trap": "Zero is wrong for all-negative input. Define a separate empty result.",
+    "check": [
+      "Which value should initialise a nonempty maximum scan?",
+      "First item",
+      "Zero always",
+      "The first candidate belongs to the array even when all values are negative."
+    ],
+    "apply": [
+      "What is the maximum of [−7,−3]?",
+      "−3",
+      "0",
+      "A maximum must be an actual member of this nonempty input."
+    ]
+  },
+  "hash-map-set": {
+    "summary": "Use a hash set for membership and a map for data attached to a key. A hash selects a bucket, then equality distinguishes keys.",
+    "trace": [
+      "Read [4,2,4]. Add 4 and 2 to a set.",
+      "The second 4 is already present.",
+      "A frequency map instead records 4 twice and 2 once."
+    ],
+    "syntax": "frequency[x] += 1",
+    "time": "O(n) expected",
+    "cost": "Expected constant work per insertion gives linear time and O(n) space. Severe collisions can make the full scan quadratic.",
+    "trap": "A set discards duplicates. Missing map keys may be inserted on access.",
+    "check": [
+      "Which container retains multiplicity with a counter?",
+      "Map",
+      "Set alone",
+      "Each map value can store a count."
+    ],
+    "apply": [
+      "How many distinct keys does [4,2,4] create?",
+      "2",
+      "3",
+      "Both copies of 4 use one key."
+    ]
+  },
+  "two-sum": {
+    "summary": "When a pair must hit a target, replace a search through earlier elements with a lookup for the missing complement.",
+    "trace": [
+      "For [3,2,4] and target 6, look for 3 before storing 3.",
+      "At 2, look for 4 and then store 2.",
+      "At 4, find 2 at index 1. Indices 1 and 2 form a pair."
+    ],
+    "syntax": "check seen[target − x] before inserting x",
+    "time": "O(n) expected",
+    "cost": "One expected constant-time lookup per item replaces O(n²) pair comparisons. A map stores O(n) entries.",
+    "trap": "Checking after insertion can reuse a single item twice.",
+    "check": [
+      "Can a single 3 form a pair for 6?",
+      "No",
+      "Yes",
+      "The two indices must differ."
+    ],
+    "apply": [
+      "At value −2 with target 5, what do you look up?",
+      "7",
+      "3",
+      "The other number must equal 5 − (−2)."
+    ]
+  },
+  "opposite-pointers": {
+    "summary": "Inspect a sequence from both ends when each matched pair settles two positions, as in a palindrome test.",
+    "trace": [
+      "Compare the endpoints of [1,3,3,1].",
+      "Both are 1, so move inward and compare 3 with 3.",
+      "The pointers cross without a mismatch."
+    ],
+    "syntax": "while left < right: compare both ends",
+    "time": "O(n)",
+    "cost": "At most floor(n/2) comparisons use two indices and O(1) space.",
+    "trap": "An odd middle needs no comparison. Empty input is symmetric.",
+    "check": [
+      "How many pairs need checking for five items?",
+      "2",
+      "3",
+      "The middle matches itself."
+    ],
+    "apply": [
+      "Which pair is compared second for [7,4,5,7]?",
+      "4 and 5",
+      "7 and 5",
+      "A successful comparison moves both ends inward."
+    ]
+  },
+  "sorted-two-sum": {
+    "summary": "Sorted order lets a pair sum rule out a whole row of possibilities without a hash table.",
+    "trace": [
+      "In [1,3,4,8] seek 7. The ends sum to 9.",
+      "Drop 8 because even the smallest partner is too large. Now 1 + 4 is too small.",
+      "Advance left to find 3 + 4 = 7."
+    ],
+    "syntax": "sum < target → left++ ; sum > target → right--",
+    "time": "O(n)",
+    "cost": "Each move removes one candidate and the two indices use O(1) space.",
+    "trap": "Require sorted input and stop before using the same index twice.",
+    "check": [
+      "Which end moves for a sum below target?",
+      "Left",
+      "Right",
+      "Decreasing the larger value cannot increase the sum."
+    ],
+    "apply": [
+      "Why stop when left equals right?",
+      "Only one index remains",
+      "The values must be negative",
+      "A pair needs two distinct indices."
+    ]
+  },
+  "remove-duplicates": {
+    "summary": "Compact a sorted array in place by scanning forward and writing only the first copy of each value.",
+    "trace": [
+      "Read [1,1,3,3,5]. Write 1 in slot 0.",
+      "Skip the second 1 and write 3 in slot 1.",
+      "Skip the second 3 and write 5 in slot 2. The new length is 3."
+    ],
+    "syntax": "if new value: a[write++] = value",
+    "time": "O(n)",
+    "cost": "Each element is read once. Two cursors take O(1) space.",
+    "trap": "The suffix beyond the returned length is unspecified. Empty input returns zero.",
+    "check": [
+      "Why require sorting here?",
+      "Equal values become adjacent",
+      "Values become positive",
+      "Comparing with the last written item catches consecutive repeats."
+    ],
+    "apply": [
+      "What length survives for [3,3,3] keeping one copy?",
+      "1",
+      "3",
+      "Only the first member of the equal run is written."
+    ]
+  },
+  "variable-window": {
+    "summary": "Use a flexible range when expanding and shrinking affect a condition predictably. For nonnegative sums, grow until the target is reached and shrink while valid.",
+    "trace": [
+      "Seek the shortest sum ≥ 7 in [2,3,1,4,3]. The first four total 10.",
+      "Drop 2 to get 8, then 3 to get 5. The best valid length so far is 3.",
+      "Add 3 and drop 1. The pair [4,3] reaches 7 in two slots."
+    ],
+    "syntax": "while sum ≥ target: record length, remove left",
+    "time": "O(n)",
+    "cost": "Both ends advance at most n times. The sum and indices occupy O(1) space.",
+    "trap": "Negative values break monotonicity. Require a positive target.",
+    "check": [
+      "Can removing a negative increase the sum?",
+      "Yes",
+      "No",
+      "Subtracting −2 adds two."
+    ],
+    "apply": [
+      "Why can the inner shrinking loop still give linear total time?",
+      "Left advances at most n times",
+      "Left restarts at zero",
+      "Every removal spends one irreversible move of the left boundary."
+    ]
+  },
+  "longest-substring": {
+    "summary": "Find the longest distinct run with a window and a map of each character’s latest index.",
+    "trace": [
+      "Read abba. The prefix ab has length 2.",
+      "The second b moves the start to index 2.",
+      "The previous a lies outside the window. Keep the start at 2 and the best at 2."
+    ],
+    "syntax": "left = max(left, last[c] + 1)",
+    "time": "O(n) expected",
+    "cost": "Each character updates one map entry in expected constant time. Space is O(d) for d distinct characters.",
+    "trap": "Never move left backwards. Use −1 for unseen characters.",
+    "check": [
+      "What is the best length for aaaa?",
+      "1",
+      "4",
+      "Every second copy forces the first out."
+    ],
+    "apply": [
+      "For abca, where does left move on the final a?",
+      "Index 1",
+      "Index 3",
+      "Only the earlier a needs to leave. The suffix bca is valid."
+    ]
+  },
+  "prefix-sums": {
+    "summary": "Precompute cumulative totals when many queries ask for sums of an unchanged array.",
+    "trace": [
+      "For [3,−1,4] start with a zero prefix.",
+      "Successive totals give [0,3,2,6].",
+      "Indices 1 through 2 sum to 6 − 3 = 3."
+    ],
+    "syntax": "sum(l,r) = prefix[r+1] − prefix[l]",
+    "time": "O(1) per query",
+    "cost": "Two reads and a subtraction follow O(n) preprocessing with O(n) storage.",
+    "trap": "The leading zero handles ranges starting at zero. Updates invalidate later totals.",
+    "check": [
+      "Which prefix includes index 2?",
+      "prefix[3]",
+      "prefix[2]",
+      "Prefix length three includes indices 0, 1 and 2."
+    ],
+    "apply": [
+      "What is prefix[0] for the empty prefix?",
+      "0",
+      "The first value",
+      "No elements contribute before index zero."
+    ]
+  },
+  "subarray-sum-k": {
+    "summary": "Count contiguous sums even with negatives by counting earlier prefixes that differ from the current total by k.",
+    "trace": [
+      "For [1,−1,1], k = 1, seed zero once.",
+      "At totals 1 and 0, add one match then zero matches.",
+      "At total 1 again, two earlier zeros contribute. The answer is 3."
+    ],
+    "syntax": "count += freq[sum − k] ; freq[sum]++",
+    "time": "O(n) expected",
+    "cost": "One hash lookup and update per element use O(n) distinct prefix slots at most.",
+    "trap": "Seed zero and look up before inserting to avoid counting empty ranges for k = 0.",
+    "check": [
+      "Why store frequencies?",
+      "Several starts can work",
+      "Only the latest start matters",
+      "Equal prefix sums at different indices yield different ranges."
+    ],
+    "apply": [
+      "How many nonempty zero-sum ranges are in [0,0]?",
+      "3",
+      "2",
+      "Each single zero and the pair qualify."
+    ]
+  },
+  "first-last": {
+    "summary": "Use two boundary searches to locate an entire block of duplicates in sorted data.",
+    "trace": [
+      "In [1,2,2,2,5], find the first index with value ≥ 2, which is 1.",
+      "Find the first index with value > 2, which is 4.",
+      "Subtract one for the last match, index 3."
+    ],
+    "syntax": "first = lower_bound(x) ; past = upper_bound(x)",
+    "time": "O(log n)",
+    "cost": "Two halvings-based searches still cost logarithmic time and iterative bounds take O(1) space.",
+    "trap": "Check the first candidate really equals the target before subtracting.",
+    "check": [
+      "What if every item equals x?",
+      "past equals n",
+      "past equals n − 1",
+      "The first greater element lies beyond the array."
+    ],
+    "apply": [
+      "If first is 2 and past is 6, how many matches are there?",
+      "4",
+      "5",
+      "Indices 2 through 5 form a half-open range."
+    ]
+  },
+  "search-on-answer": {
+    "summary": "Search a numeric range for the smallest feasible value when every larger value also works.",
+    "trace": [
+      "Ship [3,2,4] in order within two days. Try capacity 6 and fit [3,2] then [4].",
+      "Capacity 4 needs three days.",
+      "Capacity 5 works, so it is the minimum."
+    ],
+    "syntax": "feasible(mid) → high = mid ; else low = mid + 1",
+    "time": "O(n log R)",
+    "cost": "A greedy scan costs O(n) per halving of R candidate capacities, with O(1) extra space.",
+    "trap": "Start at the heaviest item. A nonmonotone test cannot discard a half.",
+    "check": [
+      "If 6 works, must 7 work?",
+      "Yes",
+      "No",
+      "The same grouping still fits."
+    ],
+    "apply": [
+      "What lower bound is necessary for weights [2,8,3]?",
+      "At least 8",
+      "At least 3 is sufficient",
+      "Even an otherwise empty day must fit the heaviest package."
+    ]
+  },
+  "list-traversal": {
+    "summary": "Follow next links when elements are connected by references instead of contiguous indices.",
+    "trace": [
+      "Start at node A in A → C → B → null.",
+      "Visit A, then follow its link to C and then B.",
+      "Stop at null after three visits."
+    ],
+    "syntax": "while node: visit(node), node = node.next",
+    "time": "O(n)",
+    "cost": "One hop per node needs O(1) cursor space.",
+    "trap": "Check null before dereferencing. A cyclic list has no null terminator.",
+    "check": [
+      "Can you jump straight to item 50 from the head?",
+      "No",
+      "Yes",
+      "Ordinary next links reveal only one successor."
+    ],
+    "apply": [
+      "Which link marks the end of a standard acyclic list?",
+      "Null",
+      "A link to the head",
+      "Pointing back to the head creates a cycle."
+    ]
+  },
+  "fast-slow": {
+    "summary": "Two speeds reveal a midpoint or cycle without storing visited nodes.",
+    "trace": [
+      "On A → B → C → D → E both start at A.",
+      "After one round slow is at B and fast at C. After two they reach C and E.",
+      "Fast cannot take two more steps, so C is the middle. If E links to B, they eventually meet after moving."
+    ],
+    "syntax": "slow = slow.next ; fast = fast.next.next",
+    "time": "O(n)",
+    "cost": "In a cycle the faster cursor gains one position per round. Two references cost O(1) space.",
+    "trap": "Check fast and its next link. Compare node identity after moving.",
+    "check": [
+      "Which middle does this loop choose for four nodes?",
+      "Third",
+      "Second",
+      "Two full fast moves advance slow twice."
+    ],
+    "apply": [
+      "How far does fast move per full round?",
+      "Two links",
+      "One link",
+      "A one-link speed difference allows the faster cursor to catch the slower one."
+    ]
+  },
+  "stack-queue": {
+    "summary": "Use a stack to undo the latest action and a queue to serve the oldest request.",
+    "trace": [
+      "Add A, B and C in order.",
+      "A stack removes C first, leaving A and B.",
+      "A queue removes A first, leaving B and C."
+    ],
+    "syntax": "stack.pop_back() ; queue.pop_front()",
+    "time": "O(1) per end operation",
+    "cost": "A deque supports constant-time end operations and holds O(n) pending items.",
+    "trap": "Check emptiness. Erasing the front of a vector shifts remaining entries.",
+    "check": [
+      "Which structure handles undo?",
+      "Stack",
+      "Queue",
+      "The latest action must be undone first."
+    ],
+    "apply": [
+      "What leaves a queue first after adding 7 then 9?",
+      "7",
+      "9",
+      "Queues serve the earliest remaining arrival."
+    ]
+  },
+  "valid-parentheses": {
+    "summary": "Nested brackets must close in reverse opening order. Store unmatched openers on a stack.",
+    "trace": [
+      "Read ([ and push both symbols.",
+      "The closing ] matches the top [, so pop it.",
+      "The final ) removes (. The empty stack confirms success."
+    ],
+    "syntax": "closing token → require matching top, then pop",
+    "time": "O(n)",
+    "cost": "Each token enters or leaves once. All openers can accumulate in O(n) space.",
+    "trap": "Reject a closer on an empty stack and reject leftover openers.",
+    "check": [
+      "Is ([)] valid?",
+      "No",
+      "Yes",
+      "The first closer conflicts with the most recent opener."
+    ],
+    "apply": [
+      "Is a lone opening bracket valid?",
+      "No",
+      "Yes",
+      "An opener still on the stack needs a closer."
+    ]
+  },
+  "next-greater": {
+    "summary": "Keep unresolved indices in a decreasing stack to find the first strictly larger value to the right.",
+    "trace": [
+      "Read [2,1,4,3]. Push indices 0 and 1.",
+      "At 4, pop both and assign 4 to their answers.",
+      "Neither 4 nor 3 finds a larger successor. Results are [4,4,−1,−1]."
+    ],
+    "syntax": "while a[top] < current: resolve pop()",
+    "time": "O(n)",
+    "cost": "Each index is pushed and popped at most once. A decreasing input needs O(n) slots.",
+    "trap": "Equal values do not resolve a strict comparison.",
+    "check": [
+      "Does the second 5 resolve the first in [5,5,6]?",
+      "No",
+      "Yes",
+      "Only 6 is strictly greater."
+    ],
+    "apply": [
+      "Which value resolves 3 in [3,2,5,8]?",
+      "5",
+      "8",
+      "The first larger successor is enough."
+    ]
+  },
+  "merge-intervals": {
+    "summary": "Combine overlapping time ranges by sorting on start and tracking the farthest end reached.",
+    "trace": [
+      "Sort [5,7], [1,4], [3,6] into start order.",
+      "The second starts before 4, extending [1,4] to [1,6].",
+      "The last starts at 5, producing [1,7]."
+    ],
+    "syntax": "if start ≤ end: end = max(end, nextEnd)",
+    "time": "O(n log n)",
+    "cost": "Sorting dominates the linear scan. Storing separate merged results costs O(n) worst case.",
+    "trap": "A nested interval cannot shorten the current end. Decide whether touching counts.",
+    "check": [
+      "Do closed ranges [1,2] and [2,3] overlap?",
+      "Yes",
+      "No",
+      "They share point 2."
+    ],
+    "apply": [
+      "What is the union of [1,9] and [3,4]?",
+      "[1,9]",
+      "[1,4]",
+      "A contained interval cannot shorten the outer interval."
+    ]
+  },
+  "activity-selection": {
+    "summary": "To fit the most unweighted activities on one resource, choose the earliest finishing compatible one. It leaves maximal room for later choices.",
+    "trace": [
+      "Consider [1,3), [2,6), [3,5). Sort by finish.",
+      "Choose [1,3), then [3,5).",
+      "Skip [2,6). Two activities fit instead of one."
+    ],
+    "syntax": "if start ≥ lastFinish: accept and update lastFinish",
+    "time": "O(n log n)",
+    "cost": "Sorting dominates. Once sorted, counting needs a linear pass and O(1) extra space.",
+    "trap": "Allow back-to-back bookings. Different rewards require a different strategy.",
+    "check": [
+      "Why prioritise early finish?",
+      "It leaves the largest remaining time span",
+      "It always earns the most",
+      "Exchanging the first choice for an earlier finish preserves later options."
+    ],
+    "apply": [
+      "Can an activity start at the exact finish of the previous half-open interval?",
+      "Yes",
+      "No",
+      "The previous activity excludes its finish instant."
+    ]
+  },
+  "jump-game": {
+    "summary": "Track the farthest reachable index when each entry gives the maximum forward jump.",
+    "trace": [
+      "In [2,3,1,1,4], index 0 reaches index 2.",
+      "Index 1 is reachable and extends the frontier to 4.",
+      "The final index is covered, so return success."
+    ],
+    "syntax": "if i ≤ reach: reach = max(reach, i + a[i])",
+    "time": "O(n)",
+    "cost": "One pass and one frontier use O(1) auxiliary space.",
+    "trap": "Never extend from an unreachable position. A single starting node is already the goal.",
+    "check": [
+      "Can [1,0,2] reach the end?",
+      "No",
+      "Yes",
+      "At index 1 the frontier stays at 1."
+    ],
+    "apply": [
+      "Can [2,0,0] reach its final index?",
+      "Yes",
+      "No",
+      "A jump of two skips the middle zero."
+    ]
+  },
+  "recursion": {
+    "summary": "Solve a smaller version of the same problem and stop at a base case. Each unfinished call stores what remains to do.",
+    "trace": [
+      "Expand factorial(3) to 3 × factorial(2).",
+      "Expand again to 3 × 2 × factorial(1), where the base returns 1.",
+      "Unwind to 2 and then 6."
+    ],
+    "syntax": "f(0) = f(1) = 1 ; f(n) = n × f(n−1)",
+    "time": "O(n)",
+    "cost": "With fixed-width arithmetic each call does constant work. Up to n calls occupy O(n) stack space.",
+    "trap": "Reject negative input. Large products overflow fixed-width integers.",
+    "check": [
+      "Why does a missing base case fail?",
+      "Calls keep accumulating",
+      "It sorts the inputs",
+      "No invocation can finish the chain."
+    ],
+    "apply": [
+      "How many pending calls can a depth-n recursive chain hold?",
+      "O(n)",
+      "O(1) without tail-call elimination",
+      "Each unfinished call needs its own frame."
+    ]
+  },
+  "subsets-permutations": {
+    "summary": "Backtracking explores a choice, then undoes it before the next branch. Subsets use include or skip. Permutations choose each unused item.",
+    "trace": [
+      "For [A,B], skipping A gives [] and [B].",
+      "Including A gives [A] and [A,B].",
+      "For full orders, choosing A first gives AB and choosing B first gives BA."
+    ],
+    "syntax": "choose → recurse → undo",
+    "time": "O(n × 2ⁿ) for materialised subsets",
+    "cost": "Copying all subsets costs O(n × 2ⁿ), while copying permutations costs O(n × n!). Each search uses O(n) path and stack space excluding output.",
+    "trap": "Copy completed paths before undoing. Equal values can duplicate results.",
+    "check": [
+      "How many orders of three distinct items?",
+      "6",
+      "8",
+      "There are 3 × 2 × 1 choices."
+    ],
+    "apply": [
+      "How many subsets can you form from three distinct elements, counting the empty set?",
+      "8",
+      "6",
+      "Each of three independent choices has two possibilities."
+    ]
+  },
+  "combination-sum": {
+    "summary": "Build unordered combinations of positive candidates with reuse. Carry a starting index so the same combination never appears in a different order.",
+    "trace": [
+      "Use [2,3,7] to make 7. Choose 2 twice, leaving 3.",
+      "Choose 3 to finish [2,2,3]. Backtrack and try later starts.",
+      "Choosing 7 alone also works. There are two combinations."
+    ],
+    "syntax": "search(start, remaining) → try i ≥ start, recurse from i",
+    "time": "O(d × bᵈ) upper bound for b ≥ 2",
+    "cost": "With b candidates and depth d = floor(target/minimum), at most b choices branch per level. Paths use O(d) space excluding output.",
+    "trap": "Zero would allow endless reuse. Deduplicate candidates first.",
+    "check": [
+      "Why recurse from i rather than i + 1?",
+      "To allow reuse",
+      "To forbid reuse",
+      "The current candidate stays eligible."
+    ],
+    "apply": [
+      "Are [2,3] and [3,2] separate combinations for 5?",
+      "No",
+      "Yes",
+      "Combination order is irrelevant."
+    ]
+  },
+  "tree-dfs": {
+    "summary": "Depth-first traversal finishes a branch before its sibling. Visit a node before, between or after its children to change the output order.",
+    "trace": [
+      "Let A have children B and C. B has left child D.",
+      "Preorder gives A B D C. Inorder gives D B A C.",
+      "Postorder gives D B C A, useful when a parent needs child results."
+    ],
+    "syntax": "inorder(node) → left, visit, right",
+    "time": "O(n)",
+    "cost": "Each node is visited once. Recursion uses O(h) frames for height h, up to O(n) for a chain.",
+    "trap": "Return immediately at a null child. Inorder is sorted only under the search-tree ordering rule.",
+    "check": [
+      "Which traversal processes the root last?",
+      "Postorder",
+      "Preorder",
+      "Both child traversals finish before the parent."
+    ],
+    "apply": [
+      "Which traversal visits the root before either subtree?",
+      "Preorder",
+      "Inorder",
+      "Preorder records the node before descending."
+    ]
+  },
+  "tree-bfs": {
+    "summary": "A queue visits a tree by distance from its root. Freeze the queue length to isolate each level.",
+    "trace": [
+      "Enqueue A. Removing it adds B and C.",
+      "Process exactly those two nodes. B adds D and E.",
+      "The final level is D and E. The widths are 1, 2, 2."
+    ],
+    "syntax": "repeat queue.size at level start: pop front, enqueue children",
+    "time": "O(n)",
+    "cost": "Each node is enqueued once. The queue uses O(w) space for maximum width w.",
+    "trap": "Skip null children. Rechecking a growing queue length mixes levels.",
+    "check": [
+      "What stores the next level?",
+      "Queue",
+      "Single counter",
+      "Children wait in discovery order behind current nodes."
+    ],
+    "apply": [
+      "What is the first level width of a nonempty tree?",
+      "1",
+      "2",
+      "Only the root is at depth zero."
+    ]
+  },
+  "bst-validation": {
+    "summary": "In a strict binary search tree all left descendants are smaller and all right descendants larger. Search follows one branch. Validation carries ancestor bounds.",
+    "trace": [
+      "Root 8 has right child 12. To find 10, go right then left.",
+      "A left child of 12 must lie between 8 and 12.",
+      "A 6 there violates the root constraint despite being below 12."
+    ],
+    "syntax": "require low < value < high ; narrow bounds for children",
+    "time": "O(n) for validation",
+    "cost": "Validation checks every node with O(h) stack space. Searching one path takes O(h), logarithmic only for balanced height.",
+    "trap": "Parent-only checks miss distant violations. Choose a duplicate policy.",
+    "check": [
+      "Is inorder strictly increasing for a valid strict BST?",
+      "Yes",
+      "No",
+      "Left values precede the node and right values follow it."
+    ],
+    "apply": [
+      "Which subtree could contain 13 under a BST root of 10?",
+      "Right",
+      "Left",
+      "Every key in the left subtree must be smaller than 10."
+    ]
+  },
+  "heaps": {
+    "summary": "A complete tree with ordered parent-child pairs exposes the smallest or largest item without fully sorting. Use it for repeated priority removal.",
+    "trace": [
+      "Insert 2 at the end of min-heap [3,5,4].",
+      "Swap it above 5 and then above 3.",
+      "The result [2,3,4,5] exposes 2. A max-heap would expose 5."
+    ],
+    "syntax": "parent(i) = floor((i−1)/2) for i > 0",
+    "time": "O(log n) for insertion",
+    "cost": "A sift crosses at most the tree height. The root takes O(1) time to read. Storage is O(n) with O(1) iterative sift space.",
+    "trap": "Check for an empty heap. Siblings need no relative ordering.",
+    "check": [
+      "Is the last array slot always the maximum in a min-heap?",
+      "No",
+      "Yes",
+      "Only ancestor relationships constrain order."
+    ],
+    "apply": [
+      "How much work does reading a nonempty heap root require?",
+      "O(1)",
+      "A scan of every leaf",
+      "The root occupies a known position."
+    ]
+  },
+  "top-k": {
+    "summary": "Keep a min-heap of the k largest values when a stream is too large to sort. Its root is the smallest retained winner.",
+    "trace": [
+      "For k = 2, read 4 and 1. The cutoff is 1.",
+      "Read 7 and remove 1. The cutoff becomes 4.",
+      "Read 3 and discard it. The second largest is 4."
+    ],
+    "syntax": "push x ; if size > k: pop minimum",
+    "time": "O(n log(k+1))",
+    "cost": "The heap never exceeds k + 1 items, so storage is O(k) and each update travels at most logarithmic height.",
+    "trap": "Check 1 ≤ k ≤ n. Decide whether duplicates occupy separate ranks.",
+    "check": [
+      "Which root gives the kth largest among k retained winners?",
+      "Minimum",
+      "Maximum",
+      "Exactly the weakest retained value sets the cutoff."
+    ],
+    "apply": [
+      "With k = 2, what is the second largest in [9,9,3] counting repeats?",
+      "9",
+      "3",
+      "Both copies of 9 occupy ranks."
+    ]
+  },
+  "graph-bfs": {
+    "summary": "An adjacency list records neighbours. BFS explores one edge farther at a time to find shortest unweighted routes.",
+    "trace": [
+      "Use edges A–B, A–C and B–D. Set A to distance zero.",
+      "Enqueue B and C at distance one.",
+      "From B discover D at distance two. Ignore already seen vertices."
+    ],
+    "syntax": "on discovery: dist[v] = dist[u] + 1, enqueue v",
+    "time": "O(V + E)",
+    "cost": "Each vertex enters once and each adjacency entry is scanned once. The queue and distances take O(V) extra space beyond the lists.",
+    "trap": "Mark on enqueue. Unreachable vertices need a separate sentinel.",
+    "check": [
+      "Can a single expensive edge beat two cheap ones by BFS edge count?",
+      "Yes",
+      "No",
+      "BFS minimises hops regardless of cost."
+    ],
+    "apply": [
+      "What distance does the source have from itself?",
+      "0",
+      "1",
+      "The empty path uses no edges."
+    ]
+  },
+  "components": {
+    "summary": "A connected component is a maximal mutually reachable group in an undirected graph. Start DFS at each unseen vertex to count groups.",
+    "trace": [
+      "Use vertices 0 through 4 with edges 0–1 and 1–2.",
+      "DFS from 0 marks 0, 1 and 2 together.",
+      "Vertices 3 and 4 each need a fresh search. Total groups equal 3."
+    ],
+    "syntax": "for unseen v: count++, explore(v)",
+    "time": "O(V + E)",
+    "cost": "Visited marks prevent repeated scans. Stack and marks use O(V) space.",
+    "trap": "Include isolated vertices. A deep chain can overflow recursive DFS.",
+    "check": [
+      "How many components in four isolated vertices?",
+      "4",
+      "0",
+      "Each isolated vertex forms a group of one."
+    ],
+    "apply": [
+      "How many components remain after linking two different components out of five?",
+      "4",
+      "3",
+      "Two groups become one, reducing the count by one."
+    ]
+  },
+  "topological-sort": {
+    "summary": "Schedule prerequisites in a directed acyclic graph. A node is ready once all incoming dependencies have been removed.",
+    "trace": [
+      "A and B both point to C. The incoming counts are 0, 0, 2.",
+      "Remove A then B. C drops to 1 then 0.",
+      "Emit C. B, A, C is also valid."
+    ],
+    "syntax": "pop ready node ; decrement each successor’s indegree",
+    "time": "O(V + E)",
+    "cost": "Each vertex is emitted once and each edge decrements a count once. The queue and counts need O(V) space.",
+    "trap": "If fewer than V nodes emerge, a directed cycle blocks completion.",
+    "check": [
+      "Must a valid ordering be unique?",
+      "No",
+      "Yes",
+      "Unrelated ready nodes may swap positions."
+    ],
+    "apply": [
+      "What if nodes remain but the ready queue is empty?",
+      "A cycle blocks progress",
+      "The ordering is complete",
+      "Every remaining node has a predecessor among the remaining nodes."
+    ]
+  },
+  "dijkstra": {
+    "summary": "For nonnegative weights, the smallest tentative distance can be finalised safely. Use a min-heap to choose it and relax outgoing edges.",
+    "trace": [
+      "From A, edges to B and C cost 7 and 2.",
+      "Visit C first. Its edge to B costs 3, improving B to 5.",
+      "Visit B at 5 and ignore its stale entry at 7."
+    ],
+    "syntax": "if d[u] + w < d[v]: update d[v] and push",
+    "time": "O((V + E) log(V + 1)) on simple graphs",
+    "cost": "A lazy heap may store O(E) entries. Each edge can trigger one improvement, with O(V + E) extra storage including distances.",
+    "trap": "Reject negative weights. Skip stale entries and leave unreachable distances infinite.",
+    "check": [
+      "Why can a later route improve a tentative value?",
+      "An indirect path can cost less",
+      "More edges always cost more",
+      "Two cheap edges may beat one expensive edge."
+    ],
+    "apply": [
+      "Which edge weight violates the algorithm’s requirement?",
+      "−1",
+      "0",
+      "Negative edges can invalidate a previously finalised distance."
+    ]
+  },
+  "memoization": {
+    "summary": "When recursive branches ask the same question, cache answers by the full state. This keeps the recursive structure while removing repeated work.",
+    "trace": [
+      "Compute F(5) using F(0)=0 and F(1)=1.",
+      "F(4) computes F(3)=2 and F(2)=1, returning 3.",
+      "Reuse F(3) to finish F(5)=5."
+    ],
+    "syntax": "if cached(n): return cache[n]",
+    "time": "O(n)",
+    "cost": "There are n + 1 states with constant work each using fixed-width values. Cache and recursion use O(n) space.",
+    "trap": "Do not confuse a cached zero with an absent entry. Include every changing parameter in the key.",
+    "check": [
+      "Which F(5) dependency is reused directly after F(4)?",
+      "F(3)",
+      "F(6)",
+      "F(4) already needed F(3)."
+    ],
+    "apply": [
+      "How many distinct states from F(0) through F(5) inclusive?",
+      "6",
+      "5",
+      "The zero state is part of the range."
+    ]
+  },
+  "climbing-stairs": {
+    "summary": "Count ways to climb by one or two steps. Split paths by their last move and fill smaller answers first.",
+    "trace": [
+      "There is one empty path and one way to reach step 1.",
+      "Step 2 has two ways. Step 3 has 2 + 1 = 3.",
+      "Step 4 combines 3 and 2 to give 5."
+    ],
+    "syntax": "ways[i] = ways[i−1] + ways[i−2]",
+    "time": "O(n)",
+    "cost": "One update per step needs only two previous counts, so auxiliary space is O(1).",
+    "trap": "Use one way at zero. Counts can overflow quickly.",
+    "check": [
+      "Are 1 then 2 and 2 then 1 different?",
+      "Yes",
+      "No",
+      "The order of moves defines a path."
+    ],
+    "apply": [
+      "How many ways reach step 3 using steps of 1 or 2?",
+      "3",
+      "2",
+      "The sequences are 111, 12 and 21."
+    ]
+  },
+  "coin-change": {
+    "summary": "Find the fewest reusable coins for an exact amount. Try every possible last coin because taking the largest can fail.",
+    "trace": [
+      "For coins [1,3,4] and amount 6, greedy gives 4 + 1 + 1.",
+      "Set dp[0] to 0. Amounts 1 through 5 need 1, 2, 1, 1, 2 coins.",
+      "For 6, extending amount 3 with another 3 gives two coins."
+    ],
+    "syntax": "dp[x] = min(dp[x], 1 + dp[x−coin])",
+    "time": "O(amount × coin count)",
+    "cost": "Each amount considers each denomination. The table uses O(amount) space.",
+    "trap": "Ignore coins larger than the subtotal. Preserve impossible states without adding to an overflowing sentinel.",
+    "check": [
+      "Can coins [2,4] form 7?",
+      "No",
+      "Yes",
+      "Every achievable sum is even."
+    ],
+    "apply": [
+      "What is the minimum number of coins for amount zero?",
+      "0",
+      "1",
+      "The empty selection already pays exactly zero."
+    ]
+  },
+  "unique-paths": {
+    "summary": "Count routes through a grid with only right and down moves. Each cell receives paths from above and left.",
+    "trace": [
+      "In a 3 by 3 grid the top row is [1,1,1].",
+      "The second row becomes [1,2,3].",
+      "The last row becomes [1,3,6]. Six paths reach the corner."
+    ],
+    "syntax": "row[c] += row[c−1]",
+    "time": "O(rows × columns)",
+    "cost": "Each cell is updated once. A rolling row uses O(columns) space.",
+    "trap": "Initialise borders correctly. A single cell has one empty route.",
+    "check": [
+      "Why add instead of multiply?",
+      "The final moves are alternatives",
+      "Both moves must happen last",
+      "Each path enters by exactly one of the two directions."
+    ],
+    "apply": [
+      "How many paths cross a grid with a single row and four columns?",
+      "1",
+      "4",
+      "Only right moves are possible."
+    ]
+  },
+  "unique-xor": {
+    "summary": "When all but one integer occur twice, bitwise XOR cancels matching pairs in any order.",
+    "trace": [
+      "Read [4,1,4]. Begin with zero.",
+      "XOR with 4 gives 4, then with 1 gives 5.",
+      "XOR with 4 again leaves 1."
+    ],
+    "syntax": "answer = answer XOR x",
+    "time": "O(n)",
+    "cost": "One fixed-width XOR per element needs one accumulator and O(1) space.",
+    "trap": "The guarantee matters. Two singletons leave their combined XOR.",
+    "check": [
+      "What is x XOR x?",
+      "0",
+      "x",
+      "Every bit matches itself and cancels."
+    ],
+    "apply": [
+      "Which starting value leaves XOR unchanged?",
+      "0",
+      "1",
+      "Every zero bit leaves its partner bit unchanged."
+    ]
+  },
+  "tries": {
+    "summary": "A trie stores one symbol per edge. Shared beginnings reuse a path, making repeated prefix checks independent of dictionary size after construction.",
+    "trace": [
+      "Insert cat and car. Both follow c then a.",
+      "Branch to t and r and mark each ending.",
+      "Searching ca reaches a node, so it is a prefix but not a stored word."
+    ],
+    "syntax": "follow each symbol ; exact lookup also checks terminal",
+    "time": "O(L) per lookup",
+    "cost": "With constant-time child lookup, a length-L prefix takes L hops and O(1) cursor space. A fixed alphabet needs O(S) trie space for S inserted symbols.",
+    "trap": "Mark complete words separately. Decide whether an empty prefix is allowed.",
+    "check": [
+      "Does finding a path prove an exact word exists?",
+      "No",
+      "Yes",
+      "A path can stop before a terminal marker."
+    ],
+    "apply": [
+      "After inserting cat and car, how many distinct outgoing edges leave ca?",
+      "2",
+      "1",
+      "The next symbols are t and r."
+    ]
+  }
+}

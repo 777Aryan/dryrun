@@ -1,0 +1,66 @@
+.dr-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: hidden;
+}
+.dr-token,
+.dr-arm,
+.dr-head,
+.dr-eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.dr-arm {
+  transform-origin: left bottom;
+}
+.dr-head {
+  transform-origin: center bottom;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(a:focus-visible, .dr-art:hover, a:hover) .dr-token {
+    animation: dr-pop 0.65s ease-out both;
+  }
+  :is(a:focus-visible, .dr-art:hover, a:hover) .dr-arm {
+    animation: dr-wave 0.75s ease-in-out;
+  }
+  :is(a:focus-visible, .dr-art:hover, a:hover) .dr-head {
+    animation: dr-nod 0.74s ease-in-out;
+  }
+  :is(a:focus-visible, .dr-art:hover, a:hover) .dr-eyes {
+    animation: dr-blink 0.72s ease-out;
+  }
+}
+@keyframes dr-pop {
+  45% {
+    transform: translateY(-9px) rotate(4deg);
+  }
+}
+@keyframes dr-wave {
+  30%,
+  70% {
+    transform: rotate(-15deg);
+  }
+  50% {
+    transform: rotate(8deg);
+  }
+}
+@keyframes dr-nod {
+  40% {
+    transform: rotate(6deg);
+  }
+  75% {
+    transform: rotate(-2deg);
+  }
+}
+@keyframes dr-blink {
+  0%,
+  35%,
+  60%,
+  100% {
+    transform: scaleY(1);
+  }
+  45% {
+    transform: scaleY(0.1);
+  }
+}
