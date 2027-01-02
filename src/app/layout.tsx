@@ -1,5 +1,6 @@
 import { shadcn } from "@clerk/ui/themes";
 import { ClerkProvider } from "@clerk/nextjs";
+import { Analytics } from "@vercel/analytics/next";
 import { ClerkSession } from "@/components/layout/clerk-session";
 import { clerkEnabled } from "@/lib/clerk";
 import type { Metadata, Viewport } from "next";
@@ -54,6 +55,7 @@ export default function RootLayout({
         ) : (
           app
         )}
+        <Analytics />
       </body>
     </html>
   );
